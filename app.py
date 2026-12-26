@@ -9,10 +9,8 @@ st.set_page_config(page_title="PodNote Studio", page_icon="🎙️", layout="wid
 # --- TEXTURED DARK STUDIO CSS & ANIMATIONS ---
 st.markdown("""
 <style>
-    /* Hide default Streamlit deploy button & footer */
     .stDeployButton, footer { visibility: hidden; }
 
-    /* Textured Dot-Grid + Ambient Glow Background */
     .stApp {
         background-color: #07090f;
         background-image:
@@ -24,14 +22,12 @@ st.markdown("""
         color: #f1f5f9;
     }
 
-    /* Sidebar Glass Texture */
     section[data-testid="stSidebar"] {
         background: rgba(11, 14, 23, 0.85);
         border-right: 1px solid rgba(255, 255, 255, 0.08);
         backdrop-filter: blur(16px);
     }
 
-    /* Hero Studio Banner */
     .hero-box {
         position: relative;
         overflow: hidden;
@@ -99,7 +95,6 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* Animated Equalizer Bars */
     .eq-wrap {
         display: flex;
         align-items: flex-end;
@@ -127,7 +122,6 @@ st.markdown("""
         50% { transform: scaleY(1); opacity: 1; }
     }
 
-    /* Studio Empty State Card */
     .empty-studio {
         border: 1.5px dashed rgba(129, 140, 248, 0.3);
         background: linear-gradient(180deg, rgba(20, 24, 40, 0.5), rgba(10, 12, 20, 0.5));
@@ -139,7 +133,6 @@ st.markdown("""
     }
     .empty-studio h4 { color: #e2e8f0; margin: 14px 0 6px 0; font-size: 1.15rem; }
 
-    /* Now Playing Audio Deck */
     .audio-deck {
         background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(236,72,153,0.10));
         border: 1px solid rgba(129, 140, 248, 0.3);
@@ -157,7 +150,6 @@ st.markdown("""
         color: #e2e8f0;
     }
 
-    /* Revision Card & Host Bubbles */
     .revision-card {
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(6, 78, 59, 0.14));
         border: 1px solid rgba(16, 185, 129, 0.3);
@@ -190,7 +182,6 @@ st.markdown("""
         margin-bottom: 2px;
     }
 
-    /* Buttons & Inputs */
     div.stButton > button[kind="primary"] {
         background: linear-gradient(90deg, #6366f1, #ec4899);
         border: none;
@@ -218,12 +209,12 @@ st.markdown("""
     <div>
         <div class="on-air"><span class="pulse-dot"></span> ON AIR • AI PODCAST STUDIO</div>
         <div class="hero-title">🎙️ PodNote Studio</div>
-        <div class="hero-sub">NotebookLM for India — Turn dense lecture PDFs into natural, expressive 2-host podcasts • Powered by Sarvam's latest TTS model (AI-generated voice)</div>
+        <div class="hero-sub">NotebookLM for India — Turn PDFs & voice notes into expressive 2-host podcasts & multilingual study cards • Powered by Sarvam's latest TTS model (AI-generated voice)</div>
         <div class="pill-row">
             <span class="pill">🎧 2-Host AI Banter</span>
-            <span class="pill">🇮🇳 English • Hinglish • Hindi</span>
+            <span class="pill">🎙️ Voice-to-Podcast (Saaras)</span>
+            <span class="pill">🌐 Mayura Translate</span>
             <span class="pill">⚡ 24kHz Studio Audio</span>
-            <span class="pill">🔄 Per-Line Retakes</span>
         </div>
     </div>
     <div class="eq-wrap" title="Studio Audio Engine">
@@ -237,7 +228,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- MOST EXPRESSIVE VOICE PAIRS ---
+# --- VOICE PAIRS & TRANSLATION LANGUAGES ---
 LANG_PRESETS = {
     "English Banter (Shubh & Aparna)": (
         "shubh_enhi_companion", "aparna_en_companion", "en-IN", "Shubh", "Aparna",
@@ -251,6 +242,15 @@ LANG_PRESETS = {
         "mohit_hi_conversational", "ritu_hi_conversation", "hi-IN", "Mohit", "Ritu",
         "warm, lively conversational Hindi in Devanagari script"
     ),
+}
+
+TRANSLATE_LANGS = {
+    "Hindi (हिन्दी)": "hi-IN",
+    "Odia (ଓଡ଼ିଆ)": "od-IN",
+    "Bengali (বাংলা)": "bn-IN",
+    "Tamil (தமிழ்)": "ta-IN",
+    "Telugu (తెలుగు)": "te-IN",
+    "Marathi (मराठी)": "mr-IN",
 }
 
 SAMPLES = {
@@ -267,7 +267,8 @@ with st.sidebar:
     style = st.selectbox("Podcast Vibe", ["Chill Friends Explaining", "Fast Exam Crash Course", "Curiosity & Deep Dive"])
     pace = st.slider("Speaking Speed", 0.8, 1.3, 1.0, 0.05)
     st.divider()
-    st.caption("24kHz audio streaming enabled • All audio is AI-generated.")
+    st.caption("Stack: Sarvam 105B • Bulbul (24kHz) • Saaras STT • Mayura Translate")
+    st.caption("All podcast audio is AI-generated.")
 
 H1_VOICE, H2_VOICE, LANG_CODE, H1_NAME, H2_NAME, LANG_DESC = LANG_PRESETS[lang_choice]
 
@@ -343,7 +344,7 @@ with left_col:
     if sc3.button("💡 Startup", use_container_width=True):
         st.session_state["sample_text"] = SAMPLES["💡 Startup Case"]
 
-    tab1, tab2 = st.tabs(["📝 Paste Notes", "📄 Upload PDF"])
+    tab1, tab2, tab3 = st.tabs(["📝 Paste Notes", "📄 Upload PDF", "🎙️ Voice Note"])
     raw_notes = ""
 
     with tab1:
@@ -363,11 +364,32 @@ with left_col:
             raw_notes = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
             st.success(f"Loaded {len(reader.pages)} page(s).")
 
+    with tab3:
+        st.caption("Speak or upload a short lecture clip (under 30s) — powered by Sarvam Saaras STT.")
+        audio_clip = st.file_uploader("Upload voice note (WAV / MP3 / M4A)", type=["wav", "mp3", "m4a", "ogg"])
+        if audio_clip and st.button("🗣️ Transcribe Voice Note (Saaras)", use_container_width=True):
+            if not api_key:
+                st.error("Paste your Sarvam API Key in the sidebar first.")
+            else:
+                client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                with st.spinner("Transcribing with Saaras..."):
+                    try:
+                        stt_resp = client.speech_to_text.transcribe(
+                            file=(audio_clip.name, audio_clip.getvalue(), audio_clip.type or "audio/wav"),
+                            model="saaras:v4",
+                            mode="transcribe",
+                        )
+                        st.session_state["sample_text"] = stt_resp.transcript
+                        st.success("Transcribed! Loaded into your notes.")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Saaras STT error: {e}")
+
     if st.button("✨ Step 1: Generate Script & Revision", type="primary", use_container_width=True):
         if not api_key:
             st.error("Paste your Sarvam API Key in the left sidebar first.")
         elif not raw_notes:
-            st.warning("Click a sample button, paste notes, or upload a PDF first.")
+            st.warning("Click a sample button, paste notes, upload a PDF, or transcribe a voice note first.")
         else:
             client = SarvamAI(api_subscription_key=api_key, timeout=90)
             with st.spinner("Writing spoken script & study takeaways..."):
@@ -375,6 +397,7 @@ with left_col:
                     script_txt, rev_txt = generate_script_and_revision(client, raw_notes, LANG_DESC, style)
                     st.session_state["script"] = script_txt
                     st.session_state["revision"] = rev_txt
+                    st.session_state.pop("translated_revision", None)
                     st.session_state.pop("turn_audios", None)
                     st.session_state.pop("metrics", None)
                 except Exception as e:
@@ -382,6 +405,31 @@ with left_col:
 
     if st.session_state.get("revision"):
         st.markdown(f'<div class="revision-card"><h4>🧠 Quick Revision Card</h4>{st.session_state["revision"]}</div>', unsafe_allow_html=True)
+
+        # --- MAYURA TRANSLATE FOR REVISION CARD ---
+        tr_col1, tr_col2 = st.columns([1.4, 1])
+        target_lang_label = tr_col1.selectbox("Translate revision card (Mayura):", list(TRANSLATE_LANGS.keys()), label_visibility="collapsed")
+        if tr_col2.button("🌐 Translate", use_container_width=True):
+            if not api_key:
+                st.error("Paste your Sarvam API Key in the sidebar.")
+            else:
+                client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                with st.spinner(f"Translating to {target_lang_label}..."):
+                    try:
+                        tr_resp = client.text.translate(
+                            input=st.session_state["revision"][:990],
+                            source_language_code="en-IN",
+                            target_language_code=TRANSLATE_LANGS[target_lang_label],
+                            model="mayura:v1",
+                            mode="modern-colloquial",
+                        )
+                        st.session_state["translated_revision"] = (target_lang_label, tr_resp.translated_text)
+                    except Exception as e:
+                        st.error(f"Mayura Translate error: {e}")
+
+        if st.session_state.get("translated_revision"):
+            lang_lbl, tr_text = st.session_state["translated_revision"]
+            st.markdown(f'<div class="revision-card"><h4>🌐 {lang_lbl} Revision (Mayura)</h4>{tr_text}</div>', unsafe_allow_html=True)
 
 with right_col:
     st.markdown("### 2. Studio Script & Audio")
@@ -483,6 +531,6 @@ with right_col:
                 <rect x="126" y="17" width="5" height="10" rx="2.5" fill="#6366f1" opacity="0.4"/>
             </svg>
             <h4>Your Studio Desk Is Ready</h4>
-            <p>Pick a sample topic or drop a lecture PDF on the left, then click <b>Generate Script & Revision</b> to start recording.</p>
+            <p>Pick a sample topic, drop a lecture PDF, or transcribe a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
         </div>
         """, unsafe_allow_html=True)
