@@ -18,81 +18,139 @@ if "theme_mode" not in st.session_state:
     st.session_state["theme_mode"] = "Dark"
 if "qa_history" not in st.session_state:
     st.session_state["qa_history"] = []
+if "bot_messages" not in st.session_state:
+    st.session_state["bot_messages"] = [
+        {
+            "role": "bot",
+            "text": "Hey! I'm PodBot. Drop a book chapter or ask me for a quick analogy, mnemonic, or exam quiz!",
+            "audio": None,
+        }
+    ]
 
 def toggle_theme():
     st.session_state["theme_mode"] = (
         "Light" if st.session_state["theme_mode"] == "Dark" else "Dark"
     )
 
-# --- REFINED OBSIDIAN DARK & CRISP LIGHT PALETTES ---
+# --- TWO DISTINCT GRAPHICAL DESIGN SYSTEMS ---
+# Dark  = "Midnight Studio" (Obsidian, Space Grotesk, Indigo/Pink Neon)
+# Light = "Paper Atelier"   (Warm Parchment, Fraunces Editorial Serif, Terracotta/Sage)
 THEMES = {
     "Dark": {
         "scheme": "dark",
-        "bg": "#09090b",
-        "bg_mesh": (
-            "radial-gradient(ellipse 65% 45% at 15% 0%, rgba(99, 102, 241, 0.14), transparent),"
-            "radial-gradient(ellipse 55% 40% at 85% 5%, rgba(236, 72, 153, 0.09), transparent)"
+        "font_display": "'Space Grotesk', sans-serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "bg": "#08090f",
+        "bg_pattern": (
+            "radial-gradient(ellipse 60% 42% at 14% 0%, rgba(99, 102, 241, 0.17), transparent),"
+            "radial-gradient(ellipse 50% 38% at 88% 6%, rgba(236, 72, 153, 0.11), transparent)"
         ),
-        "sidebar": "#0d0d12",
-        "surface": "#121218",
-        "surface_2": "#191922",
-        "input": "#0d0d12",
-        "text": "#f4f4f5",
-        "text_body": "#d4d4d8",
-        "muted": "#a1a1aa",
-        "placeholder": "#71717a",
-        "border": "#24242f",
-        "border_hover": "#3f3f52",
+        "bg_size": "100% 100%, 100% 100%",
+        "sidebar": "#0c0d15",
+        "surface": "#12131d",
+        "surface_2": "#1a1b28",
+        "input": "#0d0e16",
+        "text": "#f4f4f6",
+        "text_body": "#d4d4dc",
+        "muted": "#9ca3af",
+        "placeholder": "#6b7280",
+        "border": "#252738",
+        "border_hover": "#3f4362",
         "accent": "#6366f1",
-        "accent_hover": "#4f46e5",
+        "accent_2": "#ec4899",
+        "accent_btn": "linear-gradient(135deg, #6366f1, #8b5cf6)",
         "accent_soft": "rgba(99, 102, 241, 0.14)",
         "accent_text": "#a5b4fc",
-        "b1_bg": "rgba(99, 102, 241, 0.12)",
+        "highlight_grad": "linear-gradient(90deg, #818cf8, #f472b6)",
+        "b1_bg": "rgba(99, 102, 241, 0.13)",
         "b1_border": "rgba(129, 140, 248, 0.28)",
+        "b1_stripe": "#6366f1",
         "b2_bg": "rgba(236, 72, 153, 0.11)",
         "b2_border": "rgba(244, 114, 182, 0.28)",
+        "b2_stripe": "#ec4899",
         "success_bg": "rgba(16, 185, 129, 0.12)",
         "success_border": "rgba(16, 185, 129, 0.30)",
         "success_text": "#6ee7b7",
-        "shadow": "0 12px 32px rgba(0, 0, 0, 0.42)",
+        "card_radius": "18px",
+        "shadow": "0 14px 36px rgba(0, 0, 0, 0.45)",
+        "logo_bg_1": "#6366f1",
+        "logo_bg_2": "#a855f7",
+        "bot_body": "#1e1b4b",
+        "bot_stroke": "#818cf8",
+        "bot_glow": "0 8px 24px rgba(99, 102, 241, 0.45)",
+        "bot_eye": "#38bdf8",
+        "preview_label": "LIVE STUDIO PREVIEW • HINGLISH",
     },
     "Light": {
         "scheme": "light",
-        "bg": "#f8fafc",
-        "bg_mesh": (
-            "radial-gradient(ellipse 65% 45% at 15% 0%, rgba(79, 70, 229, 0.07), transparent),"
-            "radial-gradient(ellipse 55% 40% at 85% 5%, rgba(219, 39, 119, 0.05), transparent)"
+        "font_display": "'Fraunces', Georgia, serif",
+        "font_body": "'Plus Jakarta Sans', -apple-system, sans-serif",
+        "bg": "#faf6f0",
+        "bg_pattern": (
+            "radial-gradient(ellipse 65% 45% at 10% 0%, rgba(217, 119, 6, 0.10), transparent),"
+            "radial-gradient(ellipse 55% 40% at 92% 8%, rgba(15, 118, 110, 0.08), transparent),"
+            "radial-gradient(rgba(120, 96, 74, 0.13) 1px, transparent 1px)"
         ),
-        "sidebar": "#ffffff",
-        "surface": "#ffffff",
-        "surface_2": "#f1f5f9",
-        "input": "#ffffff",
-        "text": "#0f172a",
-        "text_body": "#334155",
-        "muted": "#64748b",
-        "placeholder": "#94a3b8",
-        "border": "#e2e8f0",
-        "border_hover": "#cbd5e1",
-        "accent": "#4f46e5",
-        "accent_hover": "#4338ca",
-        "accent_soft": "#eef2ff",
-        "accent_text": "#4338ca",
-        "b1_bg": "#eef2ff",
-        "b1_border": "#c7d2fe",
-        "b2_bg": "#fdf2f8",
-        "b2_border": "#fbcfe8",
+        "bg_size": "100% 100%, 100% 100%, 24px 24px",
+        "sidebar": "#f3ece1",
+        "surface": "#fffdf9",
+        "surface_2": "#f5efe6",
+        "input": "#fffdf9",
+        "text": "#1f1a17",
+        "text_body": "#443c36",
+        "muted": "#72655b",
+        "placeholder": "#9c8f84",
+        "border": "#e4d8c8",
+        "border_hover": "#c7b6a1",
+        "accent": "#c2410c",
+        "accent_2": "#0f766e",
+        "accent_btn": "linear-gradient(135deg, #c2410c, #ea580c)",
+        "accent_soft": "#ffedd5",
+        "accent_text": "#9a3412",
+        "highlight_grad": "linear-gradient(90deg, #c2410c, #0f766e)",
+        "b1_bg": "#fff7ed",
+        "b1_border": "#fed7aa",
+        "b1_stripe": "#c2410c",
+        "b2_bg": "#f0fdfa",
+        "b2_border": "#99f6e4",
+        "b2_stripe": "#0f766e",
         "success_bg": "#ecfdf5",
         "success_border": "#a7f3d0",
-        "success_text": "#047857",
-        "shadow": "0 6px 24px rgba(15, 23, 42, 0.06)",
+        "success_text": "#065f46",
+        "card_radius": "22px",
+        "shadow": "0 3px 0 #e4d8c8, 0 10px 26px rgba(31, 26, 23, 0.06)",
+        "logo_bg_1": "#c2410c",
+        "logo_bg_2": "#d97706",
+        "bot_body": "#fffdf9",
+        "bot_stroke": "#c2410c",
+        "bot_glow": "0 4px 0 #e4d8c8, 0 10px 22px rgba(194, 65, 12, 0.22)",
+        "bot_eye": "#0f766e",
+        "preview_label": "PAPER ATELIER • AUDIO BOOK CLUB",
     },
 }
 
 T = THEMES[st.session_state["theme_mode"]]
+IS_DARK = st.session_state["theme_mode"] == "Dark"
 IS_LANDING = st.session_state["view"] == "landing"
 
-# --- GLOBAL THEME-BULLETPROOF CSS ---
-sidebar_css = (
+# --- CUSTOM DUAL-THEME SVG BRAND LOGO ---
+BRAND_SVG = f"""
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pnGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="{T['logo_bg_1']}"/>
+      <stop offset="1" stop-color="{T['logo_bg_2']}"/>
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="11" fill="url(#pnGrad)"/>
+  <rect x="9" y="15" width="3" height="8" rx="1.5" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="14" y="10" width="3" height="16" rx="1.5" fill="#FFFFFF"/>
+  <rect x="19" y="13" width="3" height="11" rx="1.5" fill="#FFFFFF" opacity="0.92"/>
+  <rect x="24" y="16" width="3" height="6" rx="1.5" fill="#FFFFFF" opacity="0.8"/>
+</svg>
+"""
+
+sidebar_hide_css = (
     """
     section[data-testid="stSidebar"],
     [data-testid="collapsedControl"],
@@ -104,42 +162,56 @@ sidebar_css = (
     else ""
 )
 
+# --- INJECT COMPLETE THEME-SAFE CSS ---
 st.markdown(
     f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
 :root, html, body, .stApp {{
     color-scheme: {T["scheme"]} !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: {T["font_body"]} !important;
 }}
 
 .stDeployButton, footer, #MainMenu {{ visibility: hidden !important; }}
 
+/* FIX TOP-RIGHT STREAMLIT TOOLBAR & SIDEBAR COLLAPSE ICONS IN BOTH MODES */
 header[data-testid="stHeader"] {{
     background: transparent !important;
-    height: 2.5rem !important;
 }}
 header[data-testid="stHeader"] button,
+header[data-testid="stHeader"] a,
+header[data-testid="stHeader"] span,
+[data-testid="stToolbar"] button,
+[data-testid="stToolbar"] a,
+[data-testid="stToolbar"] span,
+[data-testid="stSidebarCollapseButton"] button,
 [data-testid="collapsedControl"] button {{
+    color: {T["text"]} !important;
+}}
+header[data-testid="stHeader"] svg,
+[data-testid="stToolbar"] svg,
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="collapsedControl"] svg {{
     color: {T["text"]} !important;
 }}
 
 .stApp, [data-testid="stAppViewContainer"] {{
     background-color: {T["bg"]} !important;
-    background-image: {T["bg_mesh"]} !important;
+    background-image: {T["bg_pattern"]} !important;
+    background-size: {T["bg_size"]} !important;
     color: {T["text"]} !important;
 }}
 
 .block-container {{
-    padding-top: 1.6rem !important;
-    padding-bottom: 4rem !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 5rem !important;
     max-width: 1220px !important;
 }}
 
-{sidebar_css}
+{sidebar_hide_css}
 
-/* Sidebar */
+/* SIDEBAR */
 section[data-testid="stSidebar"],
 section[data-testid="stSidebar"] > div {{
     background-color: {T["sidebar"]} !important;
@@ -148,14 +220,16 @@ section[data-testid="stSidebar"] > div {{
 section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] span {{
     color: {T["text"]} !important;
 }}
 
-/* General Typography */
+/* TYPOGRAPHY */
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
+    font-family: {T["font_display"]} !important;
     color: {T["text"]} !important;
     letter-spacing: -0.025em !important;
 }}
@@ -164,58 +238,72 @@ section[data-testid="stSidebar"] span {{
 }}
 [data-testid="stWidgetLabel"] p {{
     color: {T["text"]} !important;
-    font-weight: 500 !important;
-    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    font-size: 0.86rem !important;
 }}
 [data-testid="stCaptionContainer"] p, .stCaption {{
     color: {T["muted"]} !important;
 }}
 
-/* Native Bordered Containers -> Rounded SaaS Cards */
+/* BORDERED CONTAINERS -> DESIGNER CARDS */
 [data-testid="stVerticalBlockBorderWrapper"] {{
     background-color: {T["surface"]} !important;
     border: 1px solid {T["border"]} !important;
-    border-radius: 18px !important;
+    border-radius: {T["card_radius"]} !important;
     padding: 18px 20px !important;
     box-shadow: {T["shadow"]} !important;
 }}
 
-/* Text Inputs & Textareas */
-.stTextArea textarea,
-.stTextInput input {{
+/* FORCE-OVERRIDE TEXT INPUTS, PASSWORD WRAPPERS & TEXTAREAS IN LIGHT MODE */
+[data-testid="stTextInput"] div[data-baseweb="input"],
+[data-testid="stTextInput"] div[data-baseweb="base-input"],
+[data-testid="stTextArea"] div[data-baseweb="textarea"],
+[data-testid="stTextArea"] div[data-baseweb="base-input"] {{
     background-color: {T["input"]} !important;
-    color: {T["text"]} !important;
     border: 1px solid {T["border"]} !important;
     border-radius: 12px !important;
+    box-shadow: none !important;
+}}
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea {{
+    background-color: transparent !important;
+    color: {T["text"]} !important;
+    -webkit-text-fill-color: {T["text"]} !important;
     caret-color: {T["accent"]} !important;
 }}
-.stTextArea textarea::placeholder,
-.stTextInput input::placeholder {{
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder {{
     color: {T["placeholder"]} !important;
+    -webkit-text-fill-color: {T["placeholder"]} !important;
     opacity: 1 !important;
 }}
-.stTextArea textarea:focus,
-.stTextInput input:focus {{
+[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within,
+[data-testid="stTextArea"] div[data-baseweb="textarea"]:focus-within {{
     border-color: {T["accent"]} !important;
     box-shadow: 0 0 0 3px {T["accent_soft"]} !important;
 }}
-/* Password eye icon */
-.stTextInput button {{
+/* Password eye toggle button */
+[data-testid="stTextInput"] button {{
+    background-color: transparent !important;
     color: {T["muted"]} !important;
-    background: transparent !important;
     border: none !important;
 }}
+[data-testid="stTextInput"] button svg {{
+    fill: {T["muted"]} !important;
+    color: {T["muted"]} !important;
+}}
 
-/* Selectbox & Popover Menus (Fixes Dark/Light Mismatch) */
-div[data-baseweb="select"] > div {{
+/* FORCE-OVERRIDE SELECTBOX & DROPDOWN MENUS IN BOTH MODES */
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div {{
     background-color: {T["input"]} !important;
     color: {T["text"]} !important;
-    border: 1px solid {T["border"]} !important;
+    border-color: {T["border"]} !important;
     border-radius: 12px !important;
 }}
-div[data-baseweb="select"] span,
-div[data-baseweb="select"] div,
-div[data-baseweb="select"] svg {{
+[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+[data-testid="stSelectbox"] div[data-baseweb="select"] div,
+[data-testid="stSelectbox"] div[data-baseweb="select"] svg {{
     color: {T["text"]} !important;
     fill: {T["text"]} !important;
 }}
@@ -224,7 +312,8 @@ div[data-baseweb="popover"] > div,
 ul[data-baseweb="menu"] {{
     background-color: {T["surface"]} !important;
     border: 1px solid {T["border"]} !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
+    color: {T["text"]} !important;
 }}
 ul[data-baseweb="menu"] li,
 li[role="option"] {{
@@ -238,16 +327,46 @@ li[aria-selected="true"] {{
     color: {T["text"]} !important;
 }}
 
-/* File Uploader */
+/* POPOVER (PODBOT PANEL) */
+[data-testid="stPopoverBody"] {{
+    background-color: {T["surface"]} !important;
+    border: 1px solid {T["border"]} !important;
+    border-radius: 18px !important;
+    color: {T["text"]} !important;
+    box-shadow: {T["shadow"]} !important;
+}}
+[data-testid="stPopover"] > button {{
+    background-color: {T["surface"]} !important;
+    color: {T["text"]} !important;
+    border: 1px solid {T["border"]} !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}}
+[data-testid="stPopover"] > button p {{
+    color: {T["text"]} !important;
+}}
+[data-testid="stPopover"] > button:hover {{
+    border-color: {T["accent"]} !important;
+    background-color: {T["surface_2"]} !important;
+}}
+
+/* SLIDER ACCENT */
+div[data-testid="stSlider"] [role="slider"] {{
+    background-color: {T["accent"]} !important;
+    border: 2px solid #ffffff !important;
+}}
+div[data-testid="stSlider"] [data-testid="stThumbValue"] {{
+    color: {T["accent"]} !important;
+    font-weight: 700 !important;
+}}
+
+/* FILE UPLOADER & AUDIO INPUT */
 [data-testid="stFileUploaderDropzone"] {{
     background-color: {T["surface_2"]} !important;
     border: 1.5px dashed {T["border_hover"]} !important;
     border-radius: 14px !important;
-    color: {T["text"]} !important;
 }}
-[data-testid="stFileUploaderDropzone"] small,
-[data-testid="stFileUploaderDropzone"] span,
-[data-testid="stFileUploaderDropzone"] div {{
+[data-testid="stFileUploaderDropzone"] * {{
     color: {T["text_body"]} !important;
 }}
 [data-testid="stFileUploaderDropzone"] button {{
@@ -257,24 +376,23 @@ li[aria-selected="true"] {{
     border-radius: 10px !important;
 }}
 
-/* Buttons */
+/* BUTTONS */
 div.stButton > button[kind="primary"] {{
-    background-color: {T["accent"]} !important;
-    background-image: linear-gradient(135deg, {T["accent"]}, #7c3aed) !important;
+    background: {T["accent_btn"]} !important;
     color: #ffffff !important;
-    border: 1px solid transparent !important;
+    border: none !important;
     border-radius: 12px !important;
     font-weight: 600 !important;
     padding: 0.52rem 1rem !important;
     transition: all 0.18s ease !important;
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
 }}
 div.stButton > button[kind="primary"] p,
 div.stButton > button[kind="primary"] span {{
     color: #ffffff !important;
 }}
 div.stButton > button[kind="primary"]:hover {{
-    filter: brightness(1.08);
+    filter: brightness(1.07);
     transform: translateY(-1px);
 }}
 
@@ -284,7 +402,7 @@ div.stDownloadButton > button {{
     color: {T["text"]} !important;
     border: 1px solid {T["border"]} !important;
     border-radius: 12px !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
     padding: 0.5rem 0.9rem !important;
     transition: all 0.16s ease !important;
 }}
@@ -295,10 +413,10 @@ div.stDownloadButton > button p {{
 div.stButton > button[kind="secondary"]:hover,
 div.stDownloadButton > button:hover {{
     background-color: {T["surface_2"]} !important;
-    border-color: {T["border_hover"]} !important;
+    border-color: {T["accent"]} !important;
 }}
 
-/* Clean Rounded Pill Tabs */
+/* ROUNDED PILL TABS */
 .stTabs [data-baseweb="tab-list"] {{
     background-color: {T["surface_2"]} !important;
     border: 1px solid {T["border"]} !important;
@@ -316,11 +434,12 @@ div.stDownloadButton > button:hover {{
 .stTabs [data-baseweb="tab"] p {{
     color: {T["muted"]} !important;
     font-weight: 600 !important;
-    font-size: 0.88rem !important;
+    font-size: 0.87rem !important;
 }}
 .stTabs [aria-selected="true"] {{
     background-color: {T["surface"]} !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid {T["border"]} !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07) !important;
 }}
 .stTabs [aria-selected="true"] p {{
     color: {T["text"]} !important;
@@ -330,17 +449,15 @@ div.stDownloadButton > button:hover {{
     display: none !important;
 }}
 
-/* Expanders & Metrics */
+/* EXPANDERS & METRICS */
 [data-testid="stExpander"] {{
     background-color: {T["surface"]} !important;
     border: 1px solid {T["border"]} !important;
     border-radius: 14px !important;
 }}
-[data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary p,
 [data-testid="stExpander"] summary svg {{
     color: {T["text"]} !important;
-    fill: {T["text"]} !important;
 }}
 [data-testid="stMetric"] {{
     background-color: {T["surface_2"]} !important;
@@ -350,39 +467,25 @@ div.stDownloadButton > button:hover {{
 }}
 [data-testid="stMetricLabel"] p {{ color: {T["muted"]} !important; }}
 [data-testid="stMetricValue"] div {{ color: {T["text"]} !important; }}
-
-/* Divider */
 hr {{ border-color: {T["border"]} !important; }}
 
-/* --- CUSTOM UI 1 (LANDING) & UI 2 (STUDIO) COMPONENTS --- */
+/* --- BRAND & LANDING GRAPHICS --- */
 .brand-row {{
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-top: 4px;
-}}
-.brand-icon {{
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, {T["accent"]}, #7c3aed);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.05rem;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    gap: 11px;
 }}
 .brand-name {{
-    font-size: 1.08rem;
+    font-family: {T["font_display"]};
+    font-size: 1.18rem;
     font-weight: 800;
     color: {T["text"]};
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
 }}
 .brand-badge {{
     font-size: 0.72rem;
-    font-weight: 600;
-    padding: 3px 9px;
+    font-weight: 700;
+    padding: 3px 10px;
     border-radius: 999px;
     background: {T["accent_soft"]};
     color: {T["accent_text"]};
@@ -394,11 +497,11 @@ hr {{ border-color: {T["border"]} !important; }}
     align-items: center;
     gap: 8px;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     color: {T["accent_text"]};
     background: {T["accent_soft"]};
     border: 1px solid {T["border"]};
-    padding: 5px 13px;
+    padding: 5px 14px;
     border-radius: 999px;
     margin-bottom: 18px;
 }}
@@ -406,48 +509,58 @@ hr {{ border-color: {T["border"]} !important; }}
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    background: {T["accent_2"]};
+    box-shadow: 0 0 8px {T["accent_2"]};
     display: inline-block;
 }}
 .landing-h1 {{
-    font-size: 3.15rem;
+    font-family: {T["font_display"]};
+    font-size: 3.25rem;
     font-weight: 800;
     line-height: 1.08;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
     color: {T["text"]};
     margin: 0 0 16px 0;
 }}
 .landing-h1 span {{
-    background: linear-gradient(90deg, {T["accent"]}, #ec4899);
+    background: {T["highlight_grad"]};
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }}
 .landing-sub {{
-    font-size: 1.05rem;
-    line-height: 1.6;
+    font-size: 1.04rem;
+    line-height: 1.62;
     color: {T["muted"]};
     margin-bottom: 24px;
     max-width: 540px;
 }}
 
-/* Landing Right Preview Mockup */
+/* HERO PREVIEW SHELL (ADAPTS GRAPHICALLY PER THEME) */
 .preview-shell {{
+    position: relative;
     background: {T["surface"]};
     border: 1px solid {T["border"]};
-    border-radius: 22px;
+    border-radius: {T["card_radius"]};
     padding: 22px 24px;
     box-shadow: {T["shadow"]};
+    overflow: hidden;
+}}
+.preview-ribbon {{
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: {T["highlight_grad"]};
 }}
 .preview-top {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 14px;
+    padding-bottom: 13px;
     margin-bottom: 14px;
     border-bottom: 1px solid {T["border"]};
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     color: {T["muted"]};
 }}
 .eq-mini {{
@@ -471,7 +584,7 @@ hr {{ border-color: {T["border"]} !important; }}
     50% {{ transform: scaleY(1); }}
 }}
 
-/* Language Strip */
+/* LANGUAGE STRIP */
 .lang-strip {{
     display: flex;
     flex-wrap: wrap;
@@ -480,35 +593,37 @@ hr {{ border-color: {T["border"]} !important; }}
     gap: 12px;
     background: {T["surface"]};
     border: 1px solid {T["border"]};
-    border-radius: 16px;
-    padding: 13px 20px;
-    margin: 28px 0 36px 0;
+    border-radius: {T["card_radius"]};
+    padding: 14px 22px;
+    margin: 28px 0 38px 0;
+    box-shadow: {T["shadow"]};
 }}
 .lang-strip-lbl {{
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
     color: {T["muted"]};
 }}
 .lang-scripts {{
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    font-size: 0.86rem;
-    font-weight: 500;
+    font-size: 0.88rem;
+    font-weight: 600;
     color: {T["text"]};
 }}
 
-/* Feature & Stack Cards */
+/* SECTION CARDS */
 .sec-kicker {{
     font-size: 0.76rem;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     color: {T["accent_text"]};
     margin-bottom: 6px;
 }}
 .sec-title {{
-    font-size: 1.65rem;
+    font-family: {T["font_display"]};
+    font-size: 1.75rem;
     font-weight: 800;
     color: {T["text"]};
     letter-spacing: -0.025em;
@@ -518,34 +633,36 @@ hr {{ border-color: {T["border"]} !important; }}
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 16px;
-    margin-bottom: 36px;
+    margin-bottom: 38px;
 }}
 .card-grid-4 {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
     gap: 14px;
     margin-bottom: 24px;
 }}
 .clean-card {{
     background: {T["surface"]};
     border: 1px solid {T["border"]};
-    border-radius: 18px;
+    border-radius: {T["card_radius"]};
     padding: 20px 22px;
     box-shadow: {T["shadow"]};
 }}
 .card-icon {{
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
     background: {T["accent_soft"]};
+    border: 1px solid {T["border"]};
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     margin-bottom: 12px;
 }}
 .card-title {{
-    font-size: 1rem;
+    font-family: {T["font_display"]};
+    font-size: 1.04rem;
     font-weight: 700;
     color: {T["text"]};
     margin-bottom: 6px;
@@ -556,34 +673,34 @@ hr {{ border-color: {T["border"]} !important; }}
     color: {T["muted"]};
 }}
 
-/* Speaker Bubbles & Status Chips */
+/* BUBBLES & STATUS CHIPS */
 .bubble-1 {{
     background: {T["b1_bg"]};
     border: 1px solid {T["b1_border"]};
-    border-left: 3px solid {T["accent"]};
+    border-left: 3.5px solid {T["b1_stripe"]};
     padding: 10px 14px;
     border-radius: 6px 14px 14px 6px;
     margin-bottom: 9px;
     color: {T["text"]};
     font-size: 0.9rem;
-    line-height: 1.45;
+    line-height: 1.48;
 }}
 .bubble-2 {{
     background: {T["b2_bg"]};
     border: 1px solid {T["b2_border"]};
-    border-left: 3px solid #ec4899;
+    border-left: 3.5px solid {T["b2_stripe"]};
     padding: 10px 14px;
     border-radius: 6px 14px 14px 6px;
     margin-bottom: 9px;
     color: {T["text"]};
     font-size: 0.9rem;
-    line-height: 1.45;
+    line-height: 1.48;
 }}
 .host-tag {{
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.69rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     color: {T["muted"]};
     margin-bottom: 3px;
 }}
@@ -595,7 +712,7 @@ hr {{ border-color: {T["border"]} !important; }}
     border: 1px solid {T["success_border"]};
     color: {T["success_text"]};
     font-size: 0.76rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 5px 11px;
     border-radius: 999px;
 }}
@@ -608,7 +725,72 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .empty-box h4 {{ margin: 10px 0 6px 0; color: {T["text"]}; }}
 .empty-box p {{ margin: 0; color: {T["muted"]}; font-size: 0.9rem; }}
+
+/* FLOATING ANIMATED PODBOT MASCOT (ABOVE MANAGE APP BUTTON) */
+.podbot-float {{
+    position: fixed;
+    bottom: 62px;
+    right: 22px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}}
+.podbot-tip {{
+    background: {T["surface"]};
+    color: {T["text"]};
+    border: 1px solid {T["border"]};
+    border-radius: 14px;
+    padding: 7px 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    box-shadow: {T["shadow"]};
+    animation: tipfade 5s ease-in-out infinite;
+}}
+.podbot-avatar {{
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: {T["bot_body"]};
+    border: 2px solid {T["bot_stroke"]};
+    box-shadow: {T["bot_glow"]};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: podfloat 3s ease-in-out infinite;
+}}
+@keyframes podfloat {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50% {{ transform: translateY(-7px); }}
+}}
+@keyframes tipfade {{
+    0%, 100% {{ opacity: 0.92; }}
+    50% {{ opacity: 1; }}
+}}
 </style>
+""",
+    unsafe_allow_html=True,
+)
+
+# --- RENDER FLOATING ANIMATED PODBOT MASCOT ---
+st.markdown(
+    f"""
+<div class="podbot-float">
+    <div class="podbot-tip">🤖 PodBot Ready • Use top-bar PodBot</div>
+    <div class="podbot-avatar">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="16" y1="3" x2="16" y2="7" stroke="{T['bot_stroke']}" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="3" r="2" fill="{T['bot_eye']}"/>
+            <rect x="6" y="8" width="20" height="16" rx="6" stroke="{T['bot_stroke']}" stroke-width="2.2"/>
+            <circle cx="12.5" cy="15.5" r="2.1" fill="{T['bot_eye']}"/>
+            <circle cx="19.5" cy="15.5" r="2.1" fill="{T['bot_eye']}"/>
+            <path d="M12.5 20C13.6 21.2 18.4 21.2 19.5 20" stroke="{T['bot_stroke']}" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="3" y="13" width="2.5" height="6" rx="1.2" fill="{T['bot_stroke']}"/>
+            <rect x="26.5" y="13" width="2.5" height="6" rx="1.2" fill="{T['bot_stroke']}"/>
+        </svg>
+    </div>
+</div>
 """,
     unsafe_allow_html=True,
 )
@@ -653,6 +835,12 @@ VALID_TAGS = {
     "<fear>", "</fear>", "<confused>", "</confused>", "<whisper>", "</whisper>",
     "<shout>", "</shout>", "[LAUGH]", "[SIGH]", "[CRY]", "[COUGH]",
 }
+
+def get_secret_key():
+    try:
+        return st.secrets.get("SARVAM_API_KEY", "")
+    except Exception:
+        return ""
 
 def clean_line(text):
     text = re.sub(r'\*\*|\*|__|_', '', text)
@@ -715,6 +903,25 @@ Listener question: {question}"""
     )
     return resp.choices[0].message.content.strip()
 
+def ask_podbot(client, user_msg, context_notes):
+    sys_msg = (
+        "You are PodBot, a sharp, friendly Indian AI study companion inside PodNote Studio. "
+        "Keep answers concise (2-3 crisp sentences), practical, and easy to remember. "
+        "If study notes are provided, ground your answer in them."
+    )
+    content = user_msg
+    if context_notes:
+        content = f"Current study notes:\n{context_notes[:1800]}\n\nStudent asks: {user_msg}"
+    resp = client.chat.completions(
+        model="sarvam-105b-conversations",
+        messages=[
+            {"role": "system", "content": sys_msg},
+            {"role": "user", "content": content},
+        ],
+        temperature=0.7,
+    )
+    return resp.choices[0].message.content.strip()
+
 def record_single_turn(client, voice, text_line, lang_code, pace_val):
     t0 = time.time()
     buf = bytearray()
@@ -729,46 +936,88 @@ def record_single_turn(client, voice, text_line, lang_code, pace_val):
         buf.extend(chunk)
     return bytes(buf), round(time.time() - t0, 2)
 
+def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", lang_code="en-IN"):
+    """Interactive PodBot Companion accessible from top bar."""
+    container = st.popover("🤖 PodBot", use_container_width=True) if hasattr(st, "popover") else st.expander("🤖 PodBot")
+    with container:
+        st.markdown("**🤖 PodBot Study Companion**")
+        st.caption("Powered by Sarvam 105B + Bulbul Voice + Saaras STT")
+        for msg in st.session_state["bot_messages"][-4:]:
+            css = "bubble-1" if msg["role"] == "bot" else "bubble-2"
+            lbl = "PodBot" if msg["role"] == "bot" else "You"
+            st.markdown(f'<div class="{css}"><div class="host-tag">{lbl}</div>{msg["text"]}</div>', unsafe_allow_html=True)
+            if msg.get("audio"):
+                st.audio(msg["audio"], format="audio/mp3")
+
+        speak_back = st.checkbox("🔊 Speak reply aloud (Bulbul)", value=True, key=f"bot_tts_{st.session_state['view']}")
+        bot_q = st.text_input("Ask PodBot anything...", placeholder="e.g., Give me a 1-line mnemonic...", key=f"bot_in_{st.session_state['view']}", label_visibility="collapsed")
+        b_c1, b_c2 = st.columns([2, 1])
+        if b_c1.button("Send to PodBot", type="primary", key=f"bot_send_{st.session_state['view']}", use_container_width=True):
+            if not active_api_key:
+                st.error("Connect your Sarvam API key in Studio Settings first.")
+            elif bot_q.strip():
+                client = SarvamAI(api_subscription_key=active_api_key, timeout=90)
+                st.session_state["bot_messages"].append({"role": "user", "text": bot_q.strip(), "audio": None})
+                with st.spinner("PodBot is thinking..."):
+                    try:
+                        reply = ask_podbot(client, bot_q.strip(), st.session_state.get("source_notes", st.session_state.get("sample_text", "")))
+                        audio_out = None
+                        if speak_back:
+                            audio_out, _ = record_single_turn(client, voice_speaker, clean_line(reply), lang_code, 1.05)
+                        st.session_state["bot_messages"].append({"role": "bot", "text": reply, "audio": audio_out})
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"PodBot error: {e}")
+        if b_c2.button("Clear", key=f"bot_clr_{st.session_state['view']}", use_container_width=True):
+            st.session_state["bot_messages"] = st.session_state["bot_messages"][:1]
+            st.rerun()
+
 
 # ==============================================================================
-# UI 1: ELEGANT SAAS LANDING PAGE
+# UI 1: DESIGNER LANDING PAGE (MIDNIGHT STUDIO vs. PAPER ATELIER)
 # ==============================================================================
 if IS_LANDING:
-    # Top Navbar with Corner Theme Toggle
-    nav_l, nav_sp, nav_theme, nav_cta = st.columns([3.5, 4.5, 1.3, 1.7], vertical_alignment="center")
+    nav_l, nav_sp, nav_bot, nav_theme, nav_cta = st.columns([3.3, 3.0, 1.4, 1.5, 1.8], vertical_alignment="center")
     with nav_l:
         st.markdown(
-            """
+            f"""
             <div class="brand-row">
-                <span class="brand-icon">🎙️</span>
+                {BRAND_SVG}
                 <span class="brand-name">PodNote Studio</span>
                 <span class="brand-badge">Sarvam AI</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
+    with nav_bot:
+        render_podbot_popover(get_secret_key())
     with nav_theme:
-        mode_lbl = "☀️ Light" if st.session_state["theme_mode"] == "Dark" else "🌙 Dark"
+        mode_lbl = "☀️ Paper Light" if IS_DARK else "🌙 Studio Dark"
         st.button(mode_lbl, key="nav_theme_landing", on_click=toggle_theme, use_container_width=True)
     with nav_cta:
         if st.button("Open Studio →", key="nav_launch", type="primary", use_container_width=True):
             st.session_state["view"] = "studio"
             st.rerun()
 
-    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
 
     # Hero Split Layout
     hero_l, hero_r = st.columns([1.15, 1], gap="large", vertical_alignment="center")
     with hero_l:
+        kicker_txt = (
+            "NotebookLM for India • 5 Sarvam AI Capabilities"
+            if IS_DARK
+            else "Paper Atelier Edition • Indian Audio Book Club"
+        )
         st.markdown(
-            """
-            <div class="hero-kicker"><span class="pulse-dot"></span> NotebookLM for India • 4 Sarvam AI Models</div>
+            f"""
+            <div class="hero-kicker"><span class="pulse-dot"></span> {kicker_txt}</div>
             <div class="landing-h1">Listen, understand, and remember in <span>your own language.</span></div>
-            <div class="landing-sub">Turn dense book chapters, lecture PDFs, and voice memos into expressive 2-host podcasts, interactive voice Q&A, and 1-click revision cards across English and 10 Indian languages.</div>
+            <div class="landing-sub">Turn dense book chapters, lecture PDFs, and live voice memos into expressive 2-host podcasts, interactive voice Q&A, and 1-click revision cards across English and 10 Indian languages.</div>
             """,
             unsafe_allow_html=True,
         )
-        cta1, cta2, _ = st.columns([1.15, 1.25, 1])
+        cta1, cta2, _ = st.columns([1.15, 1.25, 0.9])
         if cta1.button("🚀 Launch Studio →", key="hero_launch", type="primary", use_container_width=True):
             st.session_state["view"] = "studio"
             st.rerun()
@@ -779,10 +1028,11 @@ if IS_LANDING:
 
     with hero_r:
         st.markdown(
-            """
+            f"""
             <div class="preview-shell">
+                <div class="preview-ribbon"></div>
                 <div class="preview-top">
-                    <span>🎧 LIVE STUDIO PREVIEW • HINGLISH</span>
+                    <span>🎧 {T["preview_label"]}</span>
                     <span class="eq-mini"><span></span><span></span><span></span><span></span></span>
                 </div>
                 <div class="bubble-1">
@@ -794,10 +1044,10 @@ if IS_LANDING:
                     Exactly! अरे वाह, James Clear calls it the compound effect—focus on tiny systems, not overnight motivation.
                 </div>
                 <div class="bubble-1">
-                    <div class="host-tag">Shubh • Live Q&A</div>
-                    Ohhh, so every small habit is literally a vote for the person you want to become!
+                    <div class="host-tag">PodBot • Instant Memory Hook</div>
+                    Remember the 4-step habit loop with <b>C-C-R-R</b>: Cue, Craving, Response, Reward!
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border, #24242f); font-size:0.78rem; opacity:0.75;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid {T['border']}; font-size:0.78rem; color:{T['muted']};">
                     <span>24kHz Studio MP3 • AI-Generated Voice</span>
                     <span>Per-line Retake ✓</span>
                 </div>
@@ -821,7 +1071,7 @@ if IS_LANDING:
         unsafe_allow_html=True,
     )
 
-    # 3-Column Workflow Section
+    # 3-Column Workflow
     st.markdown(
         """
         <div class="sec-kicker">Workflow</div>
@@ -829,45 +1079,45 @@ if IS_LANDING:
         <div class="card-grid-3">
             <div class="clean-card">
                 <div class="card-icon">📄</div>
-                <div class="card-title">1. Drop any book, PDF, or voice note</div>
-                <div class="card-desc">Paste chapter notes, upload lecture PDFs, or transcribe spoken voice memos directly with Sarvam Saaras STT.</div>
+                <div class="card-title">1. Bring books, PDFs, or live voice</div>
+                <div class="card-desc">Paste chapters, parse PDFs, upload voice notes, or dictate straight into your mic with Sarvam Saaras STT.</div>
             </div>
             <div class="clean-card">
                 <div class="card-icon">🎧</div>
                 <div class="card-title">2. Record expressive 2-host banter</div>
-                <div class="card-desc">Generate natural English, Hinglish, or Hindi episodes with emotion cues, sound reactions, and per-line studio retakes.</div>
+                <div class="card-desc">Stream natural English, Hinglish, or Hindi episodes with emotion cues, reactions, and per-line studio retakes.</div>
             </div>
             <div class="clean-card">
-                <div class="card-icon">💬</div>
-                <div class="card-title">3. Interrupt, ask & revise in 10 languages</div>
-                <div class="card-desc">Ask the hosts follow-up questions aloud and translate your Quick Revision Card into 10 Indian languages in one click.</div>
+                <div class="card-icon">🤖</div>
+                <div class="card-title">3. Ask PodBot & revise in 10 languages</div>
+                <div class="card-desc">Interrupt hosts with voice Q&A, chat with PodBot anywhere, and translate revision cards via Mayura & Sarvam Translate.</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Under the Hood: 4 Sarvam Models
+    # Under the Hood: Sarvam AI Stack
     st.markdown(
         """
         <div class="sec-kicker">Under the hood</div>
-        <div class="sec-title">Four Sarvam AI models working together</div>
+        <div class="sec-title">Sarvam AI models powering PodNote Studio</div>
         <div class="card-grid-4">
             <div class="clean-card">
                 <div class="card-title">🧠 Sarvam 105B</div>
-                <div class="card-desc">Writes natural 2-host banter scripts, Quick Revision Cards, and live Ask-the-Hosts answers.</div>
+                <div class="card-desc">Drives 2-host podcast scripts, Quick Revision Cards, Ask-the-Hosts replies, and PodBot study coaching.</div>
             </div>
             <div class="clean-card">
                 <div class="card-title">🎧 Bulbul v4 Pro</div>
-                <div class="card-desc">Streams 24kHz multi-speaker Indian voices with emotion tags and single-line retakes.</div>
+                <div class="card-desc">Streams 24kHz expressive multi-speaker Indian audio with emotion tags, retakes, and spoken PodBot replies.</div>
             </div>
             <div class="clean-card">
                 <div class="card-title">🎙️ Saaras v4</div>
-                <div class="card-desc">Transcribes uploaded voice memos and short lecture clips directly into source notes.</div>
+                <div class="card-desc">Transcribes uploaded voice memos and live browser microphone dictation directly into study notes.</div>
             </div>
             <div class="clean-card">
-                <div class="card-title">🌐 Mayura v1</div>
-                <div class="card-desc">Translates study takeaways into 10 Indian languages using modern-colloquial phrasing.</div>
+                <div class="card-title">🌐 Mayura & Sarvam Translate</div>
+                <div class="card-desc">Switch between casual modern-colloquial and formal academic translations across 10 Indian languages.</div>
             </div>
         </div>
         """,
@@ -882,10 +1132,7 @@ if IS_LANDING:
 # ==============================================================================
 with st.sidebar:
     st.markdown("### ⚙️ Studio Settings")
-    try:
-        secret_key = st.secrets.get("SARVAM_API_KEY", "")
-    except Exception:
-        secret_key = ""
+    secret_key = get_secret_key()
 
     if secret_key:
         st.markdown('<span class="status-chip">● Studio API Connected</span>', unsafe_allow_html=True)
@@ -901,13 +1148,13 @@ with st.sidebar:
     pace = st.slider("Speaking Speed", 0.8, 1.3, 1.0, 0.05)
 
     st.divider()
-    st.caption("Sarvam 105B • Bulbul v4 Pro • Saaras v4 • Mayura v1")
+    st.caption("Sarvam 105B • Bulbul v4 Pro • Saaras v4 • Mayura & Sarvam Translate")
     st.caption("All podcast voices are AI-generated.")
 
 H1_VOICE, H2_VOICE, LANG_CODE, H1_NAME, H2_NAME, LANG_DESC = LANG_PRESETS[lang_choice]
 
-# Workspace Top Bar (with Back to Home & Corner Theme Toggle)
-ws_back, ws_title, ws_sp, ws_theme = st.columns([1.3, 4.5, 3.9, 1.3], vertical_alignment="center")
+# Workspace Top Bar (Home + Brand + PodBot + Corner Theme Toggle)
+ws_back, ws_title, ws_sp, ws_bot, ws_theme = st.columns([1.2, 4.1, 2.3, 1.5, 1.6], vertical_alignment="center")
 with ws_back:
     if st.button("← Home", key="back_home", use_container_width=True):
         st.session_state["view"] = "landing"
@@ -916,15 +1163,17 @@ with ws_title:
     st.markdown(
         f"""
         <div class="brand-row">
-            <span class="brand-icon">🎙️</span>
+            {BRAND_SVG}
             <span class="brand-name">PodNote Studio</span>
             <span class="brand-badge">{H1_NAME} & {H2_NAME}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
+with ws_bot:
+    render_podbot_popover(api_key, H1_VOICE, LANG_CODE)
 with ws_theme:
-    mode_lbl = "☀️ Light" if st.session_state["theme_mode"] == "Dark" else "🌙 Dark"
+    mode_lbl = "☀️ Paper Light" if IS_DARK else "🌙 Studio Dark"
     st.button(mode_lbl, key="nav_theme_studio", on_click=toggle_theme, use_container_width=True)
 
 st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
@@ -955,7 +1204,7 @@ with ws_tab1:
             if sc3.button("📜 History", use_container_width=True):
                 st.session_state["sample_text"] = SAMPLES["📜 History / UPSC"]
 
-            in_t1, in_t2, in_t3 = st.tabs(["📝 Notes", "📄 PDF", "🎙️ Voice"])
+            in_t1, in_t2, in_t3 = st.tabs(["📝 Notes", "📄 PDF", "🎙️ Voice / Mic"])
             raw_notes = ""
 
             with in_t1:
@@ -970,24 +1219,41 @@ with ws_tab1:
                     raw_notes = pasted.strip()
 
             with in_t2:
+                use_doc_ai = st.toggle("✨ Try Sarvam Document AI (auto-fallback to PyPDF)", value=False)
                 pdf = st.file_uploader("Upload book chapter or lecture PDF", type=["pdf"])
                 if pdf:
-                    reader = PdfReader(pdf)
-                    raw_notes = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
-                    st.success(f"Loaded {len(reader.pages)} page(s) from PDF.")
+                    extracted = ""
+                    if use_doc_ai and api_key:
+                        try:
+                            client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                            if hasattr(client, "document_intelligence"):
+                                with st.spinner("Parsing via Sarvam Document AI..."):
+                                    doc_resp = client.document_intelligence.extract(file=(pdf.name, pdf.getvalue(), "application/pdf"))
+                                    extracted = getattr(doc_resp, "text", "") or str(doc_resp)
+                        except Exception:
+                            st.caption("Document AI unavailable for this key/PDF — parsed cleanly with PyPDF.")
+                    if not extracted.strip():
+                        reader = PdfReader(pdf)
+                        extracted = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
+                        st.success(f"Loaded {len(reader.pages)} page(s) from PDF.")
+                    raw_notes = extracted
 
             with in_t3:
-                st.caption("Upload a voice memo or short lecture clip (<30s) for Saaras STT.")
-                audio_clip = st.file_uploader("Upload WAV / MP3 / M4A", type=["wav", "mp3", "m4a", "ogg"])
-                if audio_clip and st.button("🗣️ Transcribe with Saaras", use_container_width=True):
+                st.caption("Record live with your mic or upload a voice memo (<30s) — transcribed via Sarvam Saaras v4.")
+                mic_audio = st.audio_input("🎤 Dictate study notes live") if hasattr(st, "audio_input") else None
+                audio_clip = st.file_uploader("Or upload WAV / MP3 / M4A", type=["wav", "mp3", "m4a", "ogg"])
+                active_audio = mic_audio or audio_clip
+                if active_audio and st.button("🗣️ Transcribe with Saaras v4", use_container_width=True):
                     if not api_key:
                         st.error("Add your Sarvam API Key in the left sidebar first.")
                     else:
                         client = SarvamAI(api_subscription_key=api_key, timeout=90)
                         with st.spinner("Transcribing audio with Saaras v4..."):
                             try:
+                                fname = getattr(active_audio, "name", "mic_note.wav")
+                                ftype = getattr(active_audio, "type", None) or "audio/wav"
                                 stt_resp = client.speech_to_text.transcribe(
-                                    file=(audio_clip.name, audio_clip.getvalue(), audio_clip.type or "audio/wav"),
+                                    file=(fname, active_audio.getvalue(), ftype),
                                     model="saaras:v4",
                                     mode="transcribe",
                                 )
@@ -1061,7 +1327,6 @@ with ws_tab1:
                                 progress.progress((i + 1) / len(turns), text=f"Recorded {name} ({i+1}/{len(turns)}) • {lat}s")
                             progress.empty()
                             st.session_state["turn_audios"] = audios
-                            st.session_state["recorded_turns"] = turns
                             st.session_state["metrics"] = {
                                 "total_time": round(sum(latencies), 2),
                                 "avg_latency": round(sum(latencies) / len(latencies), 2),
@@ -1105,9 +1370,9 @@ with ws_tab1:
                 st.markdown(
                     """
                     <div class="empty-box">
-                        <div style="font-size:2rem;">🎙️</div>
+                        <div style="font-size:2rem;">🎧</div>
                         <h4>Your Studio Desk Is Ready</h4>
-                        <p>Select a sample topic, drop a PDF, or transcribe a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
+                        <p>Select a sample topic, drop a PDF, or dictate a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -1119,7 +1384,7 @@ with ws_tab1:
 with ws_tab2:
     with st.container(border=True):
         st.markdown("#### 💬 Interrupt & Ask the Hosts")
-        st.caption(f"Ask a follow-up question about your current book or notes—{H1_NAME} & {H2_NAME} will answer aloud.")
+        st.caption(f"Type or speak a follow-up question—{H1_NAME} & {H2_NAME} will answer aloud.")
 
         if not st.session_state.get("source_notes"):
             st.markdown(
@@ -1188,7 +1453,7 @@ with ws_tab2:
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# TAB 3: QUICK REVISION & 10-LANGUAGE MAYURA TRANSLATE
+# TAB 3: QUICK REVISION & 10-LANGUAGE TRANSLATOR
 # ------------------------------------------------------------------------------
 with ws_tab3:
     if not st.session_state.get("revision"):
@@ -1212,7 +1477,11 @@ with ws_tab3:
 
         with rev_r:
             with st.container(border=True):
-                st.markdown("#### 🌐 Mayura 10-Language Translator")
+                st.markdown("#### 🌐 10-Language Translator")
+                tr_engine = st.selectbox(
+                    "Translation Model & Style",
+                    ["Mayura v1 (Casual Colloquial)", "Sarvam Translate (Formal Academic)"],
+                )
                 tr_c1, tr_c2 = st.columns([2.2, 1], vertical_alignment="center")
                 target_lang_label = tr_c1.selectbox(
                     "Target language",
@@ -1224,8 +1493,23 @@ with ws_tab3:
                         st.error("Add your Sarvam API Key in the sidebar.")
                     else:
                         client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                        use_sarvam_tr = "Sarvam Translate" in tr_engine
                         with st.spinner(f"Translating to {target_lang_label}..."):
                             try:
+                                tr_resp = client.text.translate(
+                                    input=st.session_state["revision"][:990],
+                                    source_language_code="en-IN",
+                                    target_language_code=TRANSLATE_LANGS[target_lang_label],
+                                    model="sarvam-translate:v1" if use_sarvam_tr else "mayura:v1",
+                                    mode="formal" if use_sarvam_tr else "modern-colloquial",
+                                )
+                                st.session_state["translated_revision"] = (
+                                    target_lang_label,
+                                    tr_engine,
+                                    tr_resp.translated_text,
+                                )
+                            except Exception:
+                                # Graceful fallback to Mayura v1
                                 tr_resp = client.text.translate(
                                     input=st.session_state["revision"][:990],
                                     source_language_code="en-IN",
@@ -1235,15 +1519,14 @@ with ws_tab3:
                                 )
                                 st.session_state["translated_revision"] = (
                                     target_lang_label,
+                                    "Mayura v1",
                                     tr_resp.translated_text,
                                 )
-                            except Exception as e:
-                                st.error(f"Mayura Translate error: {e}")
 
                 if st.session_state.get("translated_revision"):
-                    lang_lbl, tr_text = st.session_state["translated_revision"]
+                    lang_lbl, eng_lbl, tr_text = st.session_state["translated_revision"]
                     st.divider()
-                    st.markdown(f"**{lang_lbl}** *(Mayura `modern-colloquial`)*")
+                    st.markdown(f"**{lang_lbl}** *({eng_lbl})*")
                     st.markdown(tr_text)
                 else:
                     st.caption("Pick any of the 10 Indian languages above and click Translate.")
@@ -1273,19 +1556,19 @@ with ws_tab4:
             <div class="card-grid-4">
                 <div class="clean-card">
                     <div class="card-title">🧠 Sarvam 105B</div>
-                    <div class="card-desc">Script generation, revision quiz, and live Q&A responses.</div>
+                    <div class="card-desc">Podcast scripts, revision quiz, live Q&A, and PodBot study companion.</div>
                 </div>
                 <div class="clean-card">
                     <div class="card-title">🎧 Bulbul v4 Pro</div>
-                    <div class="card-desc">24kHz multi-speaker audio with emotion cues and retakes.</div>
+                    <div class="card-desc">24kHz multi-speaker audio, emotion cues, retakes, and spoken PodBot replies.</div>
                 </div>
                 <div class="clean-card">
                     <div class="card-title">🎙️ Saaras v4</div>
-                    <div class="card-desc">Voice memo & lecture audio transcription to study notes.</div>
+                    <div class="card-desc">Uploaded voice notes + live browser microphone dictation to study text.</div>
                 </div>
                 <div class="clean-card">
-                    <div class="card-title">🌐 Mayura v1</div>
-                    <div class="card-desc">Modern-colloquial translation across 10 Indian languages.</div>
+                    <div class="card-title">🌐 Mayura & Sarvam Translate</div>
+                    <div class="card-desc">Colloquial and academic translation across 10 Indian languages.</div>
                 </div>
             </div>
             """,
