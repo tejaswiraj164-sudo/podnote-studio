@@ -19,16 +19,18 @@
 * **Studio Diagnostics & Export:** Tracks per-turn latency, character counts, and triggered emotion tags, with 1-click **24kHz MP3** download.
 
 ---
-
 ## 🛠️ Sarvam AI Stack
 
 | Product | Role in PodNote Studio |
 | :--- | :--- |
-| **Sarvam 105B** | Generates structured 2-host podcast scripts and Quick Revision Cards from source notes. |
-| **Bulbul (TTS)** | Streams 24kHz expressive, multi-speaker Indian language audio with emotion and sound tags. |
-| **Saaras (STT)** | Transcribes uploaded voice notes and lecture audio clips into text notes. |
-| **Mayura (Translate)** | Translates Quick Revision Cards into 10 Indian languages in `modern-colloquial` mode. |
-
+| **Sarvam 105B** | Generates structured 2-host podcast scripts, Quick Revision Cards, Ask-the-Hosts voice Q&A, and PodBot study coaching. |
+| **Bulbul (TTS)** | Streams 24kHz expressive, multi-speaker Indian language audio (`bulbul:v4-pro`) with emotion tags, per-line retakes, and spoken PodBot replies. |
+| **Sarvam Prism** | Scores study note complexity, recommends optimal podcast vibes, and grades Feynman Mastery checks with calibrated probabilities (`sarvam-prism`). |
+| **Token Factory** | Powers the sidebar script-engine switcher across open-weight models (`deepseekv4.1-flash-1214`, `glm5.3-flash`, `gemma4`) via `/v2/chat/completions`. |
+| **Saaras (STT)** | Transcribes uploaded voice memos and live browser microphone clips into raw text notes (`saaras:v4`). |
+| **Dictate** | Converts live voice notes into clean, filler-free study text in `codemix` mode (`/v2/dictate`). |
+| **Document AI** | Runs Vision OCR PDF parsing jobs (`/doc-ai/v1/job/parse`) to extract clean Markdown from scanned chapters and handouts. |
+| **Mayura / Sarvam Translate** | Translates Quick Revision Cards into 10 Indian languages in `modern-colloquial` (`mayura:v1`) and `formal` (`sarvam-translate:v1`) modes. |
 ---
 
 ## 🚀 Run Locally
