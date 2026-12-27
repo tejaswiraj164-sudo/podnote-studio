@@ -258,6 +258,10 @@ TRANSLATE_LANGS = {
     "Tamil (தமிழ்)": "ta-IN",
     "Telugu (తెలుగు)": "te-IN",
     "Marathi (मराठी)": "mr-IN",
+    "Kannada (ಕನ್ನಡ)": "kn-IN",
+    "Malayalam (മലയാളം)": "ml-IN",
+    "Gujarati (ગુજરાતી)": "gu-IN",
+    "Punjabi (ਪੰਜਾਬੀ)": "pa-IN",
 }
 
 SAMPLES = {
