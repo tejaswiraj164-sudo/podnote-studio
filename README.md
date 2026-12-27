@@ -15,7 +15,7 @@
   * **Hinglish Podcast** (Shubh & Ishita)
   * **Hindi Studio** (Mohit & Ritu)
 * **Per-Line Studio Retakes:** Edit any line or emotion tag in the script and re-record just that single turn without regenerating the whole episode.
-* **Multilingual Quick Revision Card:** Automatically generates key takeaways and rapid-fire quiz questions, with 1-click translation into **Hindi, Odia, Bengali, Tamil, Telugu, and Marathi**.
+* **Multilingual Quick Revision Card:** Automatically generates key takeaways and rapid-fire quiz questions, with 1-click translation into **10 Indian languages (Hindi, Odia, Bengali, Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, and Punjabi)**.
 * **Studio Diagnostics & Export:** Tracks per-turn latency, character counts, and triggered emotion tags, with 1-click **24kHz MP3** download.
 
 ---
@@ -27,7 +27,7 @@
 | **Sarvam 105B** | Generates structured 2-host podcast scripts and Quick Revision Cards from source notes. |
 | **Bulbul (TTS)** | Streams 24kHz expressive, multi-speaker Indian language audio with emotion and sound tags. |
 | **Saaras (STT)** | Transcribes uploaded voice notes and lecture audio clips into text notes. |
-| **Mayura (Translate)** | Translates Quick Revision Cards into 6 Indian languages in `modern-colloquial` mode. |
+| **Mayura (Translate)** | Translates Quick Revision Cards into 10 Indian languages in `modern-colloquial` mode. |
 
 ---
 
