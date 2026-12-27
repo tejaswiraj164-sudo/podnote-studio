@@ -1,5 +1,8 @@
+import io
 import re
 import time
+import zipfile
+import httpx
 import streamlit as st
 from pypdf import PdfReader
 from sarvamai import SarvamAI
@@ -34,7 +37,7 @@ def toggle_theme():
 
 # --- TWO DISTINCT GRAPHICAL DESIGN SYSTEMS ---
 # Dark  = "Midnight Studio" (Obsidian, Space Grotesk, Indigo/Pink Neon)
-# Light = "Paper Atelier"   (Warm Parchment, Fraunces Editorial Serif, Terracotta/Sage)
+# Light = "Paper Atelier"   (Warm Editorial Cream, Fraunces Serif, Terracotta & Forest Teal)
 THEMES = {
     "Dark": {
         "scheme": "dark",
@@ -59,7 +62,7 @@ THEMES = {
         "accent": "#6366f1",
         "accent_2": "#ec4899",
         "accent_btn": "linear-gradient(135deg, #6366f1, #8b5cf6)",
-        "accent_soft": "rgba(99, 102, 241, 0.14)",
+        "accent_soft": "rgba(99, 102, 241, 0.15)",
         "accent_text": "#a5b4fc",
         "highlight_grad": "linear-gradient(90deg, #818cf8, #f472b6)",
         "b1_bg": "rgba(99, 102, 241, 0.13)",
@@ -68,8 +71,8 @@ THEMES = {
         "b2_bg": "rgba(236, 72, 153, 0.11)",
         "b2_border": "rgba(244, 114, 182, 0.28)",
         "b2_stripe": "#ec4899",
-        "success_bg": "rgba(16, 185, 129, 0.12)",
-        "success_border": "rgba(16, 185, 129, 0.30)",
+        "success_bg": "rgba(16, 185, 129, 0.13)",
+        "success_border": "rgba(16, 185, 129, 0.32)",
         "success_text": "#6ee7b7",
         "card_radius": "18px",
         "shadow": "0 14px 36px rgba(0, 0, 0, 0.45)",
@@ -80,52 +83,54 @@ THEMES = {
         "bot_glow": "0 8px 24px rgba(99, 102, 241, 0.45)",
         "bot_eye": "#38bdf8",
         "preview_label": "LIVE STUDIO PREVIEW • HINGLISH",
+        "prism_bg": "rgba(99, 102, 241, 0.10)",
     },
     "Light": {
         "scheme": "light",
         "font_display": "'Fraunces', Georgia, serif",
         "font_body": "'Plus Jakarta Sans', -apple-system, sans-serif",
-        "bg": "#faf6f0",
+        "bg": "#faf5ee",
         "bg_pattern": (
-            "radial-gradient(ellipse 65% 45% at 10% 0%, rgba(217, 119, 6, 0.10), transparent),"
-            "radial-gradient(ellipse 55% 40% at 92% 8%, rgba(15, 118, 110, 0.08), transparent),"
-            "radial-gradient(rgba(120, 96, 74, 0.13) 1px, transparent 1px)"
+            "radial-gradient(ellipse 65% 42% at 10% 0%, rgba(234, 88, 12, 0.10), transparent),"
+            "radial-gradient(ellipse 55% 40% at 92% 6%, rgba(15, 118, 110, 0.09), transparent),"
+            "radial-gradient(rgba(130, 104, 80, 0.12) 1px, transparent 1px)"
         ),
-        "bg_size": "100% 100%, 100% 100%, 24px 24px",
-        "sidebar": "#f3ece1",
-        "surface": "#fffdf9",
-        "surface_2": "#f5efe6",
-        "input": "#fffdf9",
-        "text": "#1f1a17",
-        "text_body": "#443c36",
-        "muted": "#72655b",
-        "placeholder": "#9c8f84",
-        "border": "#e4d8c8",
-        "border_hover": "#c7b6a1",
+        "bg_size": "100% 100%, 100% 100%, 26px 26px",
+        "sidebar": "#f2eae0",
+        "surface": "#ffffff",
+        "surface_2": "#f7f1e8",
+        "input": "#ffffff",
+        "text": "#1c1613",
+        "text_body": "#3d332c",
+        "muted": "#6e5f54",
+        "placeholder": "#9c8d81",
+        "border": "#e4d7c7",
+        "border_hover": "#c7b49d",
         "accent": "#c2410c",
         "accent_2": "#0f766e",
         "accent_btn": "linear-gradient(135deg, #c2410c, #ea580c)",
-        "accent_soft": "#ffedd5",
+        "accent_soft": "#fef3c7",
         "accent_text": "#9a3412",
         "highlight_grad": "linear-gradient(90deg, #c2410c, #0f766e)",
         "b1_bg": "#fff7ed",
-        "b1_border": "#fed7aa",
+        "b1_border": "#fdba74",
         "b1_stripe": "#c2410c",
         "b2_bg": "#f0fdfa",
-        "b2_border": "#99f6e4",
+        "b2_border": "#5eead4",
         "b2_stripe": "#0f766e",
         "success_bg": "#ecfdf5",
-        "success_border": "#a7f3d0",
+        "success_border": "#6ee7b7",
         "success_text": "#065f46",
         "card_radius": "22px",
-        "shadow": "0 3px 0 #e4d8c8, 0 10px 26px rgba(31, 26, 23, 0.06)",
+        "shadow": "0 3px 0 #e4d7c7, 0 12px 28px rgba(28, 22, 19, 0.06)",
         "logo_bg_1": "#c2410c",
         "logo_bg_2": "#d97706",
-        "bot_body": "#fffdf9",
+        "bot_body": "#ffffff",
         "bot_stroke": "#c2410c",
-        "bot_glow": "0 4px 0 #e4d8c8, 0 10px 22px rgba(194, 65, 12, 0.22)",
+        "bot_glow": "0 3px 0 #e4d7c7, 0 10px 22px rgba(194, 65, 12, 0.22)",
         "bot_eye": "#0f766e",
         "preview_label": "PAPER ATELIER • AUDIO BOOK CLUB",
+        "prism_bg": "#fffbeb",
     },
 }
 
@@ -133,39 +138,35 @@ T = THEMES[st.session_state["theme_mode"]]
 IS_DARK = st.session_state["theme_mode"] == "Dark"
 IS_LANDING = st.session_state["view"] == "landing"
 
-# --- CUSTOM DUAL-THEME SVG BRAND LOGO ---
-BRAND_SVG = f"""
-<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="pnGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop stop-color="{T['logo_bg_1']}"/>
-      <stop offset="1" stop-color="{T['logo_bg_2']}"/>
-    </linearGradient>
-  </defs>
-  <rect width="36" height="36" rx="11" fill="url(#pnGrad)"/>
-  <rect x="9" y="15" width="3" height="8" rx="1.5" fill="#FFFFFF" opacity="0.85"/>
-  <rect x="14" y="10" width="3" height="16" rx="1.5" fill="#FFFFFF"/>
-  <rect x="19" y="13" width="3" height="11" rx="1.5" fill="#FFFFFF" opacity="0.92"/>
-  <rect x="24" y="16" width="3" height="6" rx="1.5" fill="#FFFFFF" opacity="0.8"/>
-</svg>
-"""
+# Single-line SVG so Streamlit Markdown NEVER renders it as a code block
+BRAND_SVG = (
+    f'<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    f'<defs><linearGradient id="pnGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">'
+    f'<stop stop-color="{T["logo_bg_1"]}"/><stop offset="1" stop-color="{T["logo_bg_2"]}"/>'
+    f'</linearGradient></defs>'
+    f'<rect width="36" height="36" rx="11" fill="url(#pnGrad)"/>'
+    f'<rect x="9" y="15" width="3" height="8" rx="1.5" fill="#FFFFFF" opacity="0.85"/>'
+    f'<rect x="14" y="10" width="3" height="16" rx="1.5" fill="#FFFFFF"/>'
+    f'<rect x="19" y="13" width="3" height="11" rx="1.5" fill="#FFFFFF" opacity="0.92"/>'
+    f'<rect x="24" y="16" width="3" height="6" rx="1.5" fill="#FFFFFF" opacity="0.8"/>'
+    f'</svg>'
+)
 
 sidebar_hide_css = (
     """
-    section[data-testid="stSidebar"],
-    [data-testid="collapsedControl"],
-    [data-testid="stSidebarCollapsedControl"] {
-        display: none !important;
-    }
-    """
+section[data-testid="stSidebar"],
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapsedControl"] {
+    display: none !important;
+}
+"""
     if IS_LANDING
     else ""
 )
 
-# --- INJECT COMPLETE THEME-SAFE CSS ---
+# --- COMPLETE THEME-SAFE CSS (FIXES EVERY LIGHT-MODE ICON, DROPDOWN & PASSWORD BOX) ---
 st.markdown(
-    f"""
-<style>
+    f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
 :root, html, body, .stApp {{
@@ -190,10 +191,15 @@ header[data-testid="stHeader"] span,
     color: {T["text"]} !important;
 }}
 header[data-testid="stHeader"] svg,
+header[data-testid="stHeader"] svg path,
 [data-testid="stToolbar"] svg,
+[data-testid="stToolbar"] svg path,
 [data-testid="stSidebarCollapseButton"] svg,
-[data-testid="collapsedControl"] svg {{
+[data-testid="stSidebarCollapseButton"] svg path,
+[data-testid="collapsedControl"] svg,
+[data-testid="collapsedControl"] svg path {{
     color: {T["text"]} !important;
+    fill: {T["text"]} !important;
 }}
 
 .stApp, [data-testid="stAppViewContainer"] {{
@@ -205,7 +211,7 @@ header[data-testid="stHeader"] svg,
 
 .block-container {{
     padding-top: 1.5rem !important;
-    padding-bottom: 5rem !important;
+    padding-bottom: 5.5rem !important;
     max-width: 1220px !important;
 }}
 
@@ -254,19 +260,21 @@ section[data-testid="stSidebar"] span {{
     box-shadow: {T["shadow"]} !important;
 }}
 
-/* FORCE-OVERRIDE TEXT INPUTS, PASSWORD WRAPPERS & TEXTAREAS IN LIGHT MODE */
+/* FORCE-OVERRIDE TEXT INPUTS, PASSWORD WRAPPERS & EYE ICON IN LIGHT MODE */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
 [data-testid="stTextInput"] div[data-baseweb="input"],
 [data-testid="stTextInput"] div[data-baseweb="base-input"],
+[data-testid="stTextInput"] div[data-baseweb="input"] > div,
 [data-testid="stTextArea"] div[data-baseweb="textarea"],
 [data-testid="stTextArea"] div[data-baseweb="base-input"] {{
     background-color: {T["input"]} !important;
-    border: 1px solid {T["border"]} !important;
+    border-color: {T["border"]} !important;
     border-radius: 12px !important;
-    box-shadow: none !important;
+    color: {T["text"]} !important;
 }}
 [data-testid="stTextInput"] input,
 [data-testid="stTextArea"] textarea {{
-    background-color: transparent !important;
+    background-color: {T["input"]} !important;
     color: {T["text"]} !important;
     -webkit-text-fill-color: {T["text"]} !important;
     caret-color: {T["accent"]} !important;
@@ -282,28 +290,32 @@ section[data-testid="stSidebar"] span {{
     border-color: {T["accent"]} !important;
     box-shadow: 0 0 0 3px {T["accent_soft"]} !important;
 }}
-/* Password eye toggle button */
 [data-testid="stTextInput"] button {{
-    background-color: transparent !important;
+    background-color: {T["input"]} !important;
     color: {T["muted"]} !important;
     border: none !important;
 }}
-[data-testid="stTextInput"] button svg {{
+[data-testid="stTextInput"] button svg,
+[data-testid="stTextInput"] button svg path {{
     fill: {T["muted"]} !important;
     color: {T["muted"]} !important;
 }}
 
-/* FORCE-OVERRIDE SELECTBOX & DROPDOWN MENUS IN BOTH MODES */
+/* FORCE-OVERRIDE EVERY SELECTBOX & DROPDOWN ELEMENT IN BOTH MODES */
+[data-testid="stSelectbox"] div[data-baseweb="select"],
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div {{
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+[data-testid="stSelectbox"] div[data-baseweb="select"] input {{
     background-color: {T["input"]} !important;
     color: {T["text"]} !important;
+    -webkit-text-fill-color: {T["text"]} !important;
     border-color: {T["border"]} !important;
     border-radius: 12px !important;
 }}
 [data-testid="stSelectbox"] div[data-baseweb="select"] span,
 [data-testid="stSelectbox"] div[data-baseweb="select"] div,
-[data-testid="stSelectbox"] div[data-baseweb="select"] svg {{
+[data-testid="stSelectbox"] div[data-baseweb="select"] svg,
+[data-testid="stSelectbox"] div[data-baseweb="select"] svg path {{
     color: {T["text"]} !important;
     fill: {T["text"]} !important;
 }}
@@ -342,15 +354,17 @@ li[aria-selected="true"] {{
     border-radius: 12px !important;
     font-weight: 600 !important;
 }}
-[data-testid="stPopover"] > button p {{
+[data-testid="stPopover"] > button p,
+[data-testid="stPopover"] > button svg {{
     color: {T["text"]} !important;
+    fill: {T["text"]} !important;
 }}
 [data-testid="stPopover"] > button:hover {{
     border-color: {T["accent"]} !important;
     background-color: {T["surface_2"]} !important;
 }}
 
-/* SLIDER ACCENT */
+/* SLIDER & TOGGLE */
 div[data-testid="stSlider"] [role="slider"] {{
     background-color: {T["accent"]} !important;
     border: 2px solid #ffffff !important;
@@ -385,7 +399,7 @@ div.stButton > button[kind="primary"] {{
     font-weight: 600 !important;
     padding: 0.52rem 1rem !important;
     transition: all 0.18s ease !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15) !important;
 }}
 div.stButton > button[kind="primary"] p,
 div.stButton > button[kind="primary"] span {{
@@ -458,6 +472,7 @@ div.stDownloadButton > button:hover {{
 [data-testid="stExpander"] summary p,
 [data-testid="stExpander"] summary svg {{
     color: {T["text"]} !important;
+    fill: {T["text"]} !important;
 }}
 [data-testid="stMetric"] {{
     background-color: {T["surface_2"]} !important;
@@ -477,7 +492,7 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .brand-name {{
     font-family: {T["font_display"]};
-    font-size: 1.18rem;
+    font-size: 1.2rem;
     font-weight: 800;
     color: {T["text"]};
     letter-spacing: -0.025em;
@@ -535,7 +550,7 @@ hr {{ border-color: {T["border"]} !important; }}
     max-width: 540px;
 }}
 
-/* HERO PREVIEW SHELL (ADAPTS GRAPHICALLY PER THEME) */
+/* HERO PREVIEW SHELL */
 .preview-shell {{
     position: relative;
     background: {T["surface"]};
@@ -558,7 +573,7 @@ hr {{ border-color: {T["border"]} !important; }}
     padding-bottom: 13px;
     margin-bottom: 14px;
     border-bottom: 1px solid {T["border"]};
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: {T["muted"]};
@@ -637,7 +652,7 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .card-grid-4 {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
     gap: 14px;
     margin-bottom: 24px;
 }}
@@ -662,15 +677,25 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .card-title {{
     font-family: {T["font_display"]};
-    font-size: 1.04rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: {T["text"]};
     margin-bottom: 6px;
 }}
 .card-desc {{
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     line-height: 1.55;
     color: {T["muted"]};
+}}
+.prism-box {{
+    background: {T["prism_bg"]};
+    border: 1px solid {T["border"]};
+    border-left: 3.5px solid {T["accent"]};
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-top: 12px;
+    font-size: 0.87rem;
+    color: {T["text"]};
 }}
 
 /* BUBBLES & STATUS CHIPS */
@@ -726,32 +751,22 @@ hr {{ border-color: {T["border"]} !important; }}
 .empty-box h4 {{ margin: 10px 0 6px 0; color: {T["text"]}; }}
 .empty-box p {{ margin: 0; color: {T["muted"]}; font-size: 0.9rem; }}
 
-/* FLOATING ANIMATED PODBOT MASCOT (ABOVE MANAGE APP BUTTON) */
+/* COMPACT FLOATING PODBOT MASCOT (NEVER OVERLAPS TEXT) */
 .podbot-float {{
     position: fixed;
-    bottom: 62px;
-    right: 22px;
+    bottom: 58px;
+    right: 18px;
     z-index: 999;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     pointer-events: none;
 }}
-.podbot-tip {{
-    background: {T["surface"]};
-    color: {T["text"]};
-    border: 1px solid {T["border"]};
-    border-radius: 14px;
-    padding: 7px 12px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    box-shadow: {T["shadow"]};
-    animation: tipfade 5s ease-in-out infinite;
-}}
 .podbot-avatar {{
-    width: 52px;
-    height: 52px;
-    border-radius: 18px;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
     background: {T["bot_body"]};
     border: 2px solid {T["bot_stroke"]};
     box-shadow: {T["bot_glow"]};
@@ -760,42 +775,44 @@ hr {{ border-color: {T["border"]} !important; }}
     justify-content: center;
     animation: podfloat 3s ease-in-out infinite;
 }}
+.podbot-label {{
+    background: {T["surface"]};
+    color: {T["text"]};
+    border: 1px solid {T["border"]};
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    box-shadow: {T["shadow"]};
+}}
 @keyframes podfloat {{
     0%, 100% {{ transform: translateY(0px); }}
-    50% {{ transform: translateY(-7px); }}
+    50% {{ transform: translateY(-6px); }}
 }}
-@keyframes tipfade {{
-    0%, 100% {{ opacity: 0.92; }}
-    50% {{ opacity: 1; }}
-}}
-</style>
-""",
+</style>""",
     unsafe_allow_html=True,
 )
 
-# --- RENDER FLOATING ANIMATED PODBOT MASCOT ---
+# --- COMPACT FLOATING ANIMATED PODBOT ---
 st.markdown(
-    f"""
-<div class="podbot-float">
-    <div class="podbot-tip">🤖 PodBot Ready • Use top-bar PodBot</div>
-    <div class="podbot-avatar">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="16" y1="3" x2="16" y2="7" stroke="{T['bot_stroke']}" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="16" cy="3" r="2" fill="{T['bot_eye']}"/>
-            <rect x="6" y="8" width="20" height="16" rx="6" stroke="{T['bot_stroke']}" stroke-width="2.2"/>
-            <circle cx="12.5" cy="15.5" r="2.1" fill="{T['bot_eye']}"/>
-            <circle cx="19.5" cy="15.5" r="2.1" fill="{T['bot_eye']}"/>
-            <path d="M12.5 20C13.6 21.2 18.4 21.2 19.5 20" stroke="{T['bot_stroke']}" stroke-width="1.8" stroke-linecap="round"/>
-            <rect x="3" y="13" width="2.5" height="6" rx="1.2" fill="{T['bot_stroke']}"/>
-            <rect x="26.5" y="13" width="2.5" height="6" rx="1.2" fill="{T['bot_stroke']}"/>
-        </svg>
-    </div>
-</div>
-""",
+    f'<div class="podbot-float">'
+    f'<div class="podbot-avatar">'
+    f'<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    f'<line x1="16" y1="3" x2="16" y2="7" stroke="{T["bot_stroke"]}" stroke-width="2.2" stroke-linecap="round"/>'
+    f'<circle cx="16" cy="3" r="2" fill="{T["bot_eye"]}"/>'
+    f'<rect x="6" y="8" width="20" height="16" rx="6" stroke="{T["bot_stroke"]}" stroke-width="2.2"/>'
+    f'<circle cx="12.5" cy="15.5" r="2.1" fill="{T["bot_eye"]}"/>'
+    f'<circle cx="19.5" cy="15.5" r="2.1" fill="{T["bot_eye"]}"/>'
+    f'<path d="M12.5 20C13.6 21.2 18.4 21.2 19.5 20" stroke="{T["bot_stroke"]}" stroke-width="1.8" stroke-linecap="round"/>'
+    f'<rect x="3" y="13" width="2.5" height="6" rx="1.2" fill="{T["bot_stroke"]}"/>'
+    f'<rect x="26.5" y="13" width="2.5" height="6" rx="1.2" fill="{T["bot_stroke"]}"/>'
+    f'</svg></div>'
+    f'<div class="podbot-label">PodBot</div>'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
-# --- PRESETS & DATA ---
+# --- PRESETS, ENGINES & LANGUAGES ---
 LANG_PRESETS = {
     "English Banter (Shubh & Aparna)": (
         "shubh_enhi_companion", "aparna_en_companion", "en-IN", "Shubh", "Aparna",
@@ -809,6 +826,13 @@ LANG_PRESETS = {
         "mohit_hi_conversational", "ritu_hi_conversation", "hi-IN", "Mohit", "Ritu",
         "warm, lively conversational Hindi in Devanagari script"
     ),
+}
+
+SCRIPT_ENGINES = {
+    "Sarvam 105B Conversations (Native)": ("sdk", "sarvam-105b-conversations"),
+    "Token Factory • DeepSeek V4.1 Flash": ("token_factory", "deepseekv4.1-flash-1214"),
+    "Token Factory • GLM-5.3 Flash": ("token_factory", "glm5.3-flash"),
+    "Token Factory • Gemma 4 31B": ("token_factory", "gemma4"),
 }
 
 TRANSLATE_LANGS = {
@@ -836,6 +860,7 @@ VALID_TAGS = {
     "<shout>", "</shout>", "[LAUGH]", "[SIGH]", "[CRY]", "[COUGH]",
 }
 
+# --- HELPER FUNCTIONS & ALL 8 SARVAM AI PRODUCT INTEGRATIONS ---
 def get_secret_key():
     try:
         return st.secrets.get("SARVAM_API_KEY", "")
@@ -850,7 +875,103 @@ def clean_line(text):
     text = re.sub(r'<[^>]+>|\[[^\]]+\]', keep_valid, text)
     return re.sub(r'\s+', ' ', text).strip()[:420]
 
-def generate_script_and_revision(client, notes_text, lang_desc, vibe):
+def call_chat_engine(api_key, messages, engine_label="Sarvam 105B Conversations (Native)", temperature=0.75):
+    """Supports both native Sarvam 105B SDK and Sarvam Token Factory (/v2/chat/completions)."""
+    mode, model_id = SCRIPT_ENGINES.get(engine_label, ("sdk", "sarvam-105b-conversations"))
+    if mode == "token_factory":
+        try:
+            r = httpx.post(
+                "https://api.sarvam.ai/v2/chat/completions",
+                headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+                json={"model": model_id, "messages": messages, "temperature": temperature, "max_tokens": 1200},
+                timeout=60.0,
+            )
+            r.raise_for_status()
+            return r.json()["choices"][0]["message"]["content"].strip(), f"Token Factory ({model_id})"
+        except Exception:
+            pass  # Graceful fallback to native Sarvam 105B
+    client = SarvamAI(api_subscription_key=api_key, timeout=90)
+    resp = client.chat.completions(
+        model="sarvam-105b-conversations",
+        messages=messages,
+        temperature=temperature,
+    )
+    return resp.choices[0].message.content.strip(), "Sarvam 105B Conversations"
+
+def call_sarvam_prism(api_key, state_text, questions):
+    """Calls Sarvam Prism Decisions API (POST /v2/systemone) with calibrated probabilities."""
+    r = httpx.post(
+        "https://api.sarvam.ai/v2/systemone",
+        headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+        json={"model": "sarvam-prism", "state": state_text[:6000], "questions": questions},
+        timeout=45.0,
+    )
+    r.raise_for_status()
+    return r.json().get("answers", {})
+
+def call_sarvam_dictate(api_key, filename, file_bytes, mime_type):
+    """Calls Sarvam Dictate API (POST /v2/dictate) for clean, filler-free dictation."""
+    r = httpx.post(
+        "https://api.sarvam.ai/v2/dictate",
+        headers={"api-subscription-key": api_key},
+        files={"file": (filename, file_bytes, mime_type or "audio/wav")},
+        data={"mode": "codemix"},
+        timeout=60.0,
+    )
+    r.raise_for_status()
+    data = r.json()
+    return data.get("text") or data.get("transcript") or (data.get("output", {}) or {}).get("text", "")
+
+def call_sarvam_doc_ai(api_key, filename, file_bytes, language="en-IN"):
+    """Submits a Sarvam Document AI Parse job (/doc-ai/v1/job/parse), polls status, and extracts Markdown."""
+    headers = {"api-subscription-key": api_key}
+    r = httpx.post(
+        "https://api.sarvam.ai/doc-ai/v1/job/parse",
+        headers=headers,
+        files={"file": (filename, file_bytes, "application/pdf")},
+        data={"language": language, "output_format": "md"},
+        timeout=45.0,
+    )
+    r.raise_for_status()
+    job_id = r.json().get("job_id")
+    if not job_id:
+        raise ValueError("No job_id returned from Document AI")
+
+    terminal = {"completed", "partially_completed", "failed", "rejected"}
+    status = "pending"
+    for _ in range(18):
+        time.sleep(1.5)
+        sr = httpx.get(f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/status", headers=headers, timeout=20.0)
+        sr.raise_for_status()
+        status = sr.json().get("status", "")
+        if status in terminal:
+            break
+
+    if status not in ("completed", "partially_completed"):
+        raise RuntimeError(f"Document AI job ended with status: {status}")
+
+    dr = httpx.get(f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/download-url", headers=headers, timeout=20.0)
+    dr.raise_for_status()
+    dl_data = dr.json()
+    dl_url = dl_data.get("download_url") or dl_data.get("url")
+    if not dl_url:
+        res = httpx.get(f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/results", headers=headers, timeout=20.0)
+        res.raise_for_status()
+        return str(res.json())[:6000]
+
+    file_resp = httpx.get(dl_url, timeout=45.0)
+    file_resp.raise_for_status()
+    raw_bytes = file_resp.content
+    if zipfile.is_zipfile(io.BytesIO(raw_bytes)):
+        parts = []
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+            for name in sorted(zf.namelist()):
+                if name.endswith((".md", ".txt")):
+                    parts.append(zf.read(name).decode("utf-8", errors="ignore"))
+        return "\n\n".join(parts).strip()
+    return raw_bytes.decode("utf-8", errors="ignore").strip()
+
+def generate_script_and_revision(api_key, notes_text, lang_desc, vibe, engine_label):
     prompt = f"""You are a podcast producer and study coach. Based on the notes below, output TWO sections using the exact markers ---SCRIPT--- and ---REVISION---.
 
 Under ---SCRIPT---:
@@ -868,20 +989,14 @@ Write 3 crisp bullet-point key takeaways and 2 rapid-fire quiz questions (with s
 Notes:
 {notes_text[:3000]}"""
 
-    resp = client.chat.completions(
-        model="sarvam-105b-conversations",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.75,
-    )
-    raw = resp.choices[0].message.content.strip()
+    raw, used_engine = call_chat_engine(api_key, [{"role": "user", "content": prompt}], engine_label, 0.75)
     if "---REVISION---" in raw:
         script_part, rev_part = raw.split("---REVISION---", 1)
     else:
         script_part, rev_part = raw, ""
-    script_part = script_part.replace("---SCRIPT---", "").strip()
-    return script_part, rev_part.strip()
+    return script_part.replace("---SCRIPT---", "").strip(), rev_part.strip(), used_engine
 
-def generate_host_qa(client, notes_text, question, lang_desc):
+def generate_host_qa(api_key, notes_text, question, lang_desc, engine_label):
     prompt = f"""A listener just interrupted your 2-host podcast with a question.
 Write a crisp 2-turn spoken reply (HOST1 answers directly, HOST2 adds a quick relatable analogy or takeaway).
 Language: {lang_desc}.
@@ -896,31 +1011,23 @@ Source notes:
 
 Listener question: {question}"""
 
-    resp = client.chat.completions(
-        model="sarvam-105b-conversations",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.7,
-    )
-    return resp.choices[0].message.content.strip()
+    raw, _ = call_chat_engine(api_key, [{"role": "user", "content": prompt}], engine_label, 0.7)
+    return raw
 
-def ask_podbot(client, user_msg, context_notes):
+def ask_podbot(api_key, user_msg, context_notes):
     sys_msg = (
         "You are PodBot, a sharp, friendly Indian AI study companion inside PodNote Studio. "
         "Keep answers concise (2-3 crisp sentences), practical, and easy to remember. "
         "If study notes are provided, ground your answer in them."
     )
-    content = user_msg
-    if context_notes:
-        content = f"Current study notes:\n{context_notes[:1800]}\n\nStudent asks: {user_msg}"
-    resp = client.chat.completions(
-        model="sarvam-105b-conversations",
-        messages=[
-            {"role": "system", "content": sys_msg},
-            {"role": "user", "content": content},
-        ],
-        temperature=0.7,
+    content = f"Current study notes:\n{context_notes[:1800]}\n\nStudent asks: {user_msg}" if context_notes else user_msg
+    reply, _ = call_chat_engine(
+        api_key,
+        [{"role": "system", "content": sys_msg}, {"role": "user", "content": content}],
+        "Sarvam 105B Conversations (Native)",
+        0.7,
     )
-    return resp.choices[0].message.content.strip()
+    return reply
 
 def record_single_turn(client, voice, text_line, lang_code, pace_val):
     t0 = time.time()
@@ -937,11 +1044,10 @@ def record_single_turn(client, voice, text_line, lang_code, pace_val):
     return bytes(buf), round(time.time() - t0, 2)
 
 def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", lang_code="en-IN"):
-    """Interactive PodBot Companion accessible from top bar."""
     container = st.popover("🤖 PodBot", use_container_width=True) if hasattr(st, "popover") else st.expander("🤖 PodBot")
     with container:
         st.markdown("**🤖 PodBot Study Companion**")
-        st.caption("Powered by Sarvam 105B + Bulbul Voice + Saaras STT")
+        st.caption("Powered by Sarvam 105B + Bulbul v4 Pro")
         for msg in st.session_state["bot_messages"][-4:]:
             css = "bubble-1" if msg["role"] == "bot" else "bubble-2"
             lbl = "PodBot" if msg["role"] == "bot" else "You"
@@ -950,19 +1056,19 @@ def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", 
                 st.audio(msg["audio"], format="audio/mp3")
 
         speak_back = st.checkbox("🔊 Speak reply aloud (Bulbul)", value=True, key=f"bot_tts_{st.session_state['view']}")
-        bot_q = st.text_input("Ask PodBot anything...", placeholder="e.g., Give me a 1-line mnemonic...", key=f"bot_in_{st.session_state['view']}", label_visibility="collapsed")
+        bot_q = st.text_input("Ask PodBot", placeholder="e.g., Give me a 1-line mnemonic...", key=f"bot_in_{st.session_state['view']}", label_visibility="collapsed")
         b_c1, b_c2 = st.columns([2, 1])
-        if b_c1.button("Send to PodBot", type="primary", key=f"bot_send_{st.session_state['view']}", use_container_width=True):
+        if b_c1.button("Send", type="primary", key=f"bot_send_{st.session_state['view']}", use_container_width=True):
             if not active_api_key:
                 st.error("Connect your Sarvam API key in Studio Settings first.")
             elif bot_q.strip():
-                client = SarvamAI(api_subscription_key=active_api_key, timeout=90)
                 st.session_state["bot_messages"].append({"role": "user", "text": bot_q.strip(), "audio": None})
                 with st.spinner("PodBot is thinking..."):
                     try:
-                        reply = ask_podbot(client, bot_q.strip(), st.session_state.get("source_notes", st.session_state.get("sample_text", "")))
+                        reply = ask_podbot(active_api_key, bot_q.strip(), st.session_state.get("source_notes", st.session_state.get("sample_text", "")))
                         audio_out = None
                         if speak_back:
+                            client = SarvamAI(api_subscription_key=active_api_key, timeout=90)
                             audio_out, _ = record_single_turn(client, voice_speaker, clean_line(reply), lang_code, 1.05)
                         st.session_state["bot_messages"].append({"role": "bot", "text": reply, "audio": audio_out})
                         st.rerun()
@@ -977,16 +1083,10 @@ def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", 
 # UI 1: DESIGNER LANDING PAGE (MIDNIGHT STUDIO vs. PAPER ATELIER)
 # ==============================================================================
 if IS_LANDING:
-    nav_l, nav_sp, nav_bot, nav_theme, nav_cta = st.columns([3.3, 3.0, 1.4, 1.5, 1.8], vertical_alignment="center")
+    nav_l, nav_sp, nav_bot, nav_theme, nav_cta = st.columns([3.4, 2.7, 1.4, 1.6, 1.8], vertical_alignment="center")
     with nav_l:
         st.markdown(
-            f"""
-            <div class="brand-row">
-                {BRAND_SVG}
-                <span class="brand-name">PodNote Studio</span>
-                <span class="brand-badge">Sarvam AI</span>
-            </div>
-            """,
+            f'<div class="brand-row">{BRAND_SVG}<span class="brand-name">PodNote Studio</span><span class="brand-badge">8 Sarvam Products</span></div>',
             unsafe_allow_html=True,
         )
     with nav_bot:
@@ -999,22 +1099,20 @@ if IS_LANDING:
             st.session_state["view"] = "studio"
             st.rerun()
 
-    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
 
     # Hero Split Layout
     hero_l, hero_r = st.columns([1.15, 1], gap="large", vertical_alignment="center")
     with hero_l:
         kicker_txt = (
-            "NotebookLM for India • 5 Sarvam AI Capabilities"
+            "NotebookLM for India • 8 Sarvam AI Products"
             if IS_DARK
             else "Paper Atelier Edition • Indian Audio Book Club"
         )
         st.markdown(
-            f"""
-            <div class="hero-kicker"><span class="pulse-dot"></span> {kicker_txt}</div>
-            <div class="landing-h1">Listen, understand, and remember in <span>your own language.</span></div>
-            <div class="landing-sub">Turn dense book chapters, lecture PDFs, and live voice memos into expressive 2-host podcasts, interactive voice Q&A, and 1-click revision cards across English and 10 Indian languages.</div>
-            """,
+            f'<div class="hero-kicker"><span class="pulse-dot"></span> {kicker_txt}</div>'
+            f'<div class="landing-h1">Listen, understand, and remember in <span>your own language.</span></div>'
+            f'<div class="landing-sub">Turn dense book chapters, scanned PDFs, and spoken notes into expressive 2-host podcasts, Prism mastery checks, and 1-click revision cards across English and 10 Indian languages.</div>',
             unsafe_allow_html=True,
         )
         cta1, cta2, _ = st.columns([1.15, 1.25, 0.9])
@@ -1028,99 +1126,55 @@ if IS_LANDING:
 
     with hero_r:
         st.markdown(
-            f"""
-            <div class="preview-shell">
-                <div class="preview-ribbon"></div>
-                <div class="preview-top">
-                    <span>🎧 {T["preview_label"]}</span>
-                    <span class="eq-mini"><span></span><span></span><span></span><span></span></span>
-                </div>
-                <div class="bubble-1">
-                    <div class="host-tag">Shubh • Host 1</div>
-                    Wait... you're telling me just a one percent improvement every day makes you thirty-seven times better in a year?!
-                </div>
-                <div class="bubble-2">
-                    <div class="host-tag">Ishita • Host 2</div>
-                    Exactly! अरे वाह, James Clear calls it the compound effect—focus on tiny systems, not overnight motivation.
-                </div>
-                <div class="bubble-1">
-                    <div class="host-tag">PodBot • Instant Memory Hook</div>
-                    Remember the 4-step habit loop with <b>C-C-R-R</b>: Cue, Craving, Response, Reward!
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid {T['border']}; font-size:0.78rem; color:{T['muted']};">
-                    <span>24kHz Studio MP3 • AI-Generated Voice</span>
-                    <span>Per-line Retake ✓</span>
-                </div>
-            </div>
-            """,
+            f'<div class="preview-shell">'
+            f'<div class="preview-ribbon"></div>'
+            f'<div class="preview-top"><span>🎧 {T["preview_label"]}</span><span class="eq-mini"><span></span><span></span><span></span><span></span></span></div>'
+            f'<div class="bubble-1"><div class="host-tag">Shubh • Host 1</div>Wait... you\'re telling me just a one percent improvement every day makes you thirty-seven times better in a year?!</div>'
+            f'<div class="bubble-2"><div class="host-tag">Ishita • Host 2</div>Exactly! अरे वाह, James Clear calls it the compound effect—focus on tiny systems, not overnight motivation.</div>'
+            f'<div class="bubble-1"><div class="host-tag">Sarvam Prism • Mastery Signal</div>Concept Complexity: <b>2/5 Foundational</b> • Recommended Vibe: <b>Chill Friends</b> (94% confidence)</div>'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid {T["border"]}; font-size:0.78rem; color:{T["muted"]};">'
+            f'<span>24kHz Studio MP3 • AI-Generated Voice</span><span>Per-line Retake ✓</span></div></div>',
             unsafe_allow_html=True,
         )
 
     # 11-Language Native Script Strip
     st.markdown(
-        """
-        <div class="lang-strip">
-            <span class="lang-strip-lbl">Supported across English + 10 Indian languages</span>
-            <div class="lang-scripts">
-                <span>English</span><span>हिन्दी</span><span>ଓଡ଼ିଆ</span><span>বাংলা</span>
-                <span>தமிழ்</span><span>తెలుగు</span><span>मराठी</span><span>ಕನ್ನಡ</span>
-                <span>മലയാളം</span><span>ગુજરાતી</span><span>ਪੰਜਾਬੀ</span>
-            </div>
-        </div>
-        """,
+        '<div class="lang-strip">'
+        '<span class="lang-strip-lbl">Supported across English + 10 Indian languages</span>'
+        '<div class="lang-scripts">'
+        '<span>English</span><span>हिन्दी</span><span>ଓଡ଼ିଆ</span><span>বাংলা</span>'
+        '<span>தமிழ்</span><span>తెలుగు</span><span>मराठी</span><span>ಕನ್ನಡ</span>'
+        '<span>മലയാളം</span><span>ગુજરાતી</span><span>ਪੰਜਾਬੀ</span>'
+        '</div></div>',
         unsafe_allow_html=True,
     )
 
     # 3-Column Workflow
     st.markdown(
-        """
-        <div class="sec-kicker">Workflow</div>
-        <div class="sec-title">One calm studio for reading, listening, and retention</div>
-        <div class="card-grid-3">
-            <div class="clean-card">
-                <div class="card-icon">📄</div>
-                <div class="card-title">1. Bring books, PDFs, or live voice</div>
-                <div class="card-desc">Paste chapters, parse PDFs, upload voice notes, or dictate straight into your mic with Sarvam Saaras STT.</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-icon">🎧</div>
-                <div class="card-title">2. Record expressive 2-host banter</div>
-                <div class="card-desc">Stream natural English, Hinglish, or Hindi episodes with emotion cues, reactions, and per-line studio retakes.</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-icon">🤖</div>
-                <div class="card-title">3. Ask PodBot & revise in 10 languages</div>
-                <div class="card-desc">Interrupt hosts with voice Q&A, chat with PodBot anywhere, and translate revision cards via Mayura & Sarvam Translate.</div>
-            </div>
-        </div>
-        """,
+        '<div class="sec-kicker">Workflow</div>'
+        '<div class="sec-title">One calm studio for reading, listening, and retention</div>'
+        '<div class="card-grid-3">'
+        '<div class="clean-card"><div class="card-icon">📄</div><div class="card-title">1. Import books, PDFs & clean voice</div><div class="card-desc">Paste chapters, parse scanned PDFs with Document AI, or dictate filler-free voice notes via Sarvam Dictate & Saaras v4.</div></div>'
+        '<div class="clean-card"><div class="card-icon">🎧</div><div class="card-title">2. Record expressive 2-host banter</div><div class="card-desc">Switch between Sarvam 105B and Token Factory open-weight engines, then stream 24kHz Bulbul voices with per-line retakes.</div></div>'
+        '<div class="clean-card"><div class="card-icon">🎯</div><div class="card-title">3. Test mastery & revise in 10 languages</div><div class="card-desc">Grade your understanding with Sarvam Prism, interrupt hosts with voice Q&A, and translate cards with Mayura & Sarvam Translate.</div></div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
-    # Under the Hood: Sarvam AI Stack
+    # Under the Hood: All 8 Sarvam AI Products
     st.markdown(
-        """
-        <div class="sec-kicker">Under the hood</div>
-        <div class="sec-title">Sarvam AI models powering PodNote Studio</div>
-        <div class="card-grid-4">
-            <div class="clean-card">
-                <div class="card-title">🧠 Sarvam 105B</div>
-                <div class="card-desc">Drives 2-host podcast scripts, Quick Revision Cards, Ask-the-Hosts replies, and PodBot study coaching.</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-title">🎧 Bulbul v4 Pro</div>
-                <div class="card-desc">Streams 24kHz expressive multi-speaker Indian audio with emotion tags, retakes, and spoken PodBot replies.</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-title">🎙️ Saaras v4</div>
-                <div class="card-desc">Transcribes uploaded voice memos and live browser microphone dictation directly into study notes.</div>
-            </div>
-            <div class="clean-card">
-                <div class="card-title">🌐 Mayura & Sarvam Translate</div>
-                <div class="card-desc">Switch between casual modern-colloquial and formal academic translations across 10 Indian languages.</div>
-            </div>
-        </div>
-        """,
+        '<div class="sec-kicker">Under the hood</div>'
+        '<div class="sec-title">Eight Sarvam AI products powering PodNote Studio</div>'
+        '<div class="card-grid-4">'
+        '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Writes expressive 2-host banter scripts, Quick Revision Cards, Ask-the-Hosts Q&A, and PodBot coaching.</div></div>'
+        '<div class="clean-card"><div class="card-title">🎧 Bulbul v4 Pro</div><div class="card-desc">Streams 24kHz multi-speaker Indian audio with emotion tags, sound reactions, and single-line retakes.</div></div>'
+        '<div class="clean-card"><div class="card-title">🎯 Sarvam Prism</div><div class="card-desc">System-1 decision model scoring chapter complexity, optimal vibe, and calibrated Feynman Mastery checks.</div></div>'
+        '<div class="clean-card"><div class="card-title">⚡ Token Factory</div><div class="card-desc">Lets you switch script engines across DeepSeek V4.1 Flash, GLM-5.3 Flash, and Gemma 4 on Sarvam GPUs.</div></div>'
+        '<div class="clean-card"><div class="card-title">🎙️ Saaras v4</div><div class="card-desc">Transcribes uploaded lecture clips and raw multilingual voice memos directly into study notes.</div></div>'
+        '<div class="clean-card"><div class="card-title">✍️ Sarvam Dictate</div><div class="card-desc">Clean live dictation mode that strips filler words ("um"), stutters, and false starts automatically.</div></div>'
+        '<div class="clean-card"><div class="card-title">📑 Document AI</div><div class="card-desc">Vision-powered PDF parser extracting clean Markdown from scanned textbook pages and handouts.</div></div>'
+        '<div class="clean-card"><div class="card-title">🌐 Mayura & Translate</div><div class="card-desc">Translates Quick Revision Cards into 10 Indian languages in both colloquial and formal academic modes.</div></div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1143,31 +1197,26 @@ with st.sidebar:
         api_key = st.text_input("Sarvam API Key", type="password", placeholder="Paste your Sarvam key...")
 
     st.divider()
+    script_engine = st.selectbox("Script Engine (105B / Token Factory)", list(SCRIPT_ENGINES.keys()))
     lang_choice = st.selectbox("Language & Hosts", list(LANG_PRESETS.keys()))
     style = st.selectbox("Podcast Vibe", ["Chill Friends Explaining", "Fast Exam Crash Course", "Curiosity & Deep Dive"])
     pace = st.slider("Speaking Speed", 0.8, 1.3, 1.0, 0.05)
 
     st.divider()
-    st.caption("Sarvam 105B • Bulbul v4 Pro • Saaras v4 • Mayura & Sarvam Translate")
+    st.caption("8 Sarvam Products: 105B • Bulbul • Prism • Token Factory • Saaras • Dictate • Document AI • Mayura")
     st.caption("All podcast voices are AI-generated.")
 
 H1_VOICE, H2_VOICE, LANG_CODE, H1_NAME, H2_NAME, LANG_DESC = LANG_PRESETS[lang_choice]
 
-# Workspace Top Bar (Home + Brand + PodBot + Corner Theme Toggle)
-ws_back, ws_title, ws_sp, ws_bot, ws_theme = st.columns([1.2, 4.1, 2.3, 1.5, 1.6], vertical_alignment="center")
+# Workspace Top Bar
+ws_back, ws_title, ws_sp, ws_bot, ws_theme = st.columns([1.2, 4.3, 2.0, 1.5, 1.7], vertical_alignment="center")
 with ws_back:
     if st.button("← Home", key="back_home", use_container_width=True):
         st.session_state["view"] = "landing"
         st.rerun()
 with ws_title:
     st.markdown(
-        f"""
-        <div class="brand-row">
-            {BRAND_SVG}
-            <span class="brand-name">PodNote Studio</span>
-            <span class="brand-badge">{H1_NAME} & {H2_NAME}</span>
-        </div>
-        """,
+        f'<div class="brand-row">{BRAND_SVG}<span class="brand-name">PodNote Studio</span><span class="brand-badge">{H1_NAME} &amp; {H2_NAME}</span></div>',
         unsafe_allow_html=True,
     )
 with ws_bot:
@@ -1182,7 +1231,7 @@ st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 ws_tab1, ws_tab2, ws_tab3, ws_tab4 = st.tabs([
     "🎙️ Podcast Studio",
     "💬 Ask the Hosts",
-    "🧠 Revision & Translate",
+    "🧠 Revision, Prism & Translate",
     "📊 Beta Diagnostics",
 ])
 
@@ -1195,7 +1244,7 @@ with ws_tab1:
     with left_col:
         with st.container(border=True):
             st.markdown("#### 1. Source Material")
-            st.caption("Pick a quick sample or bring your own book chapter, PDF, or voice note:")
+            st.caption("Pick a quick sample or import notes, scanned PDFs, or voice memos:")
             sc1, sc2, sc3 = st.columns(3)
             if sc1.button("📖 Book", use_container_width=True):
                 st.session_state["sample_text"] = SAMPLES["📖 Book Chapter"]
@@ -1204,14 +1253,14 @@ with ws_tab1:
             if sc3.button("📜 History", use_container_width=True):
                 st.session_state["sample_text"] = SAMPLES["📜 History / UPSC"]
 
-            in_t1, in_t2, in_t3 = st.tabs(["📝 Notes", "📄 PDF", "🎙️ Voice / Mic"])
+            in_t1, in_t2, in_t3 = st.tabs(["📝 Notes", "📑 PDF / Doc AI", "🎙️ Voice / Dictate"])
             raw_notes = ""
 
             with in_t1:
                 pasted = st.text_area(
                     "Study notes or book excerpt",
                     value=st.session_state.get("sample_text", ""),
-                    height=205,
+                    height=195,
                     placeholder="Paste chapter notes or click a sample button above...",
                     label_visibility="collapsed",
                 )
@@ -1219,80 +1268,156 @@ with ws_tab1:
                     raw_notes = pasted.strip()
 
             with in_t2:
-                use_doc_ai = st.toggle("✨ Try Sarvam Document AI (auto-fallback to PyPDF)", value=False)
-                pdf = st.file_uploader("Upload book chapter or lecture PDF", type=["pdf"])
+                use_doc_ai = st.toggle("📑 Parse with Sarvam Document AI (Vision OCR)", value=True)
+                pdf = st.file_uploader("Upload book chapter or scanned PDF", type=["pdf"])
                 if pdf:
-                    extracted = ""
-                    if use_doc_ai and api_key:
-                        try:
-                            client = SarvamAI(api_subscription_key=api_key, timeout=90)
-                            if hasattr(client, "document_intelligence"):
-                                with st.spinner("Parsing via Sarvam Document AI..."):
-                                    doc_resp = client.document_intelligence.extract(file=(pdf.name, pdf.getvalue(), "application/pdf"))
-                                    extracted = getattr(doc_resp, "text", "") or str(doc_resp)
-                        except Exception:
-                            st.caption("Document AI unavailable for this key/PDF — parsed cleanly with PyPDF.")
-                    if not extracted.strip():
-                        reader = PdfReader(pdf)
-                        extracted = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
-                        st.success(f"Loaded {len(reader.pages)} page(s) from PDF.")
-                    raw_notes = extracted
+                    if st.button("📄 Extract PDF Text", use_container_width=True):
+                        extracted = ""
+                        if use_doc_ai and api_key:
+                            with st.spinner("Running Sarvam Document AI Parse job..."):
+                                try:
+                                    extracted = call_sarvam_doc_ai(api_key, pdf.name, pdf.getvalue(), LANG_CODE)
+                                    if extracted:
+                                        st.session_state["sample_text"] = extracted[:4000]
+                                        st.success("Parsed cleanly with Sarvam Document AI! Loaded into Notes.")
+                                        st.rerun()
+                                except Exception as e:
+                                    st.caption(f"Document AI fallback ({e}) — extracted locally with PyPDF.")
+                        if not extracted:
+                            reader = PdfReader(pdf)
+                            extracted = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
+                            st.session_state["sample_text"] = extracted[:4000]
+                            st.success(f"Loaded {len(reader.pages)} page(s) into Notes.")
+                            st.rerun()
 
             with in_t3:
-                st.caption("Record live with your mic or upload a voice memo (<30s) — transcribed via Sarvam Saaras v4.")
-                mic_audio = st.audio_input("🎤 Dictate study notes live") if hasattr(st, "audio_input") else None
-                audio_clip = st.file_uploader("Or upload WAV / MP3 / M4A", type=["wav", "mp3", "m4a", "ogg"])
+                voice_engine = st.selectbox(
+                    "Voice Engine",
+                    ["✍️ Sarvam Dictate (Clean filler-free notes)", "🎙️ Saaras v4 (Raw verbatim transcript)"],
+                )
+                mic_audio = st.audio_input("🎤 Record voice note live") if hasattr(st, "audio_input") else None
+                audio_clip = st.file_uploader("Or upload WAV / MP3 / M4A (<30s)", type=["wav", "mp3", "m4a", "ogg"])
                 active_audio = mic_audio or audio_clip
-                if active_audio and st.button("🗣️ Transcribe with Saaras v4", use_container_width=True):
+                if active_audio and st.button("🗣️ Convert Voice to Notes", use_container_width=True):
                     if not api_key:
                         st.error("Add your Sarvam API Key in the left sidebar first.")
                     else:
-                        client = SarvamAI(api_subscription_key=api_key, timeout=90)
-                        with st.spinner("Transcribing audio with Saaras v4..."):
+                        fname = getattr(active_audio, "name", "mic_note.wav")
+                        ftype = getattr(active_audio, "type", None) or "audio/wav"
+                        fbytes = active_audio.getvalue()
+                        with st.spinner("Processing voice note..."):
                             try:
-                                fname = getattr(active_audio, "name", "mic_note.wav")
-                                ftype = getattr(active_audio, "type", None) or "audio/wav"
-                                stt_resp = client.speech_to_text.transcribe(
-                                    file=(fname, active_audio.getvalue(), ftype),
-                                    model="saaras:v4",
-                                    mode="transcribe",
-                                )
-                                st.session_state["sample_text"] = stt_resp.transcript
-                                st.success("Transcribed! Loaded into Notes.")
+                                text_out = ""
+                                if "Dictate" in voice_engine:
+                                    try:
+                                        text_out = call_sarvam_dictate(api_key, fname, fbytes, ftype)
+                                    except Exception:
+                                        text_out = ""
+                                if not text_out:
+                                    client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                                    stt_resp = client.speech_to_text.transcribe(
+                                        file=(fname, fbytes, ftype),
+                                        model="saaras:v4",
+                                        mode="transcribe",
+                                    )
+                                    text_out = stt_resp.transcript
+                                st.session_state["sample_text"] = text_out
+                                st.success("Voice converted and loaded into Notes!")
                                 st.rerun()
                             except Exception as e:
-                                st.error(f"Saaras STT error: {e}")
+                                st.error(f"Voice error: {e}")
 
             st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-            if st.button("✨ Step 1: Generate Script & Revision", type="primary", use_container_width=True):
+            act1, act2 = st.columns([1.8, 1])
+            if act1.button("✨ Step 1: Generate Script & Revision", type="primary", use_container_width=True):
                 if not api_key:
                     st.error("Add your Sarvam API Key in the left sidebar first.")
                 elif not raw_notes:
-                    st.warning("Click a sample button, paste notes, upload a PDF, or transcribe a voice note.")
+                    st.warning("Click a sample button, paste notes, extract a PDF, or record a voice note.")
                 else:
-                    client = SarvamAI(api_subscription_key=api_key, timeout=90)
                     with st.spinner("Writing 2-host script & revision takeaways..."):
                         try:
-                            script_txt, rev_txt = generate_script_and_revision(client, raw_notes, LANG_DESC, style)
+                            script_txt, rev_txt, used_eng = generate_script_and_revision(
+                                api_key, raw_notes, LANG_DESC, style, script_engine
+                            )
                             st.session_state["source_notes"] = raw_notes
                             st.session_state["script"] = script_txt
                             st.session_state["revision"] = rev_txt
+                            st.session_state["used_engine"] = used_eng
                             st.session_state["qa_history"] = []
                             st.session_state.pop("translated_revision", None)
                             st.session_state.pop("turn_audios", None)
                             st.session_state.pop("metrics", None)
+                            st.session_state.pop("prism_mastery", None)
                             st.rerun()
                         except Exception as e:
                             st.error(f"Script error: {e}")
+
+            if act2.button("🎯 Prism Analyze", use_container_width=True):
+                if not api_key:
+                    st.error("Add your Sarvam API Key in the sidebar.")
+                elif not raw_notes:
+                    st.warning("Add study notes first.")
+                else:
+                    with st.spinner("Scoring notes with Sarvam Prism..."):
+                        try:
+                            prism_ans = call_sarvam_prism(
+                                api_key,
+                                raw_notes,
+                                {
+                                    "recommended_vibe": {
+                                        "type": "choice",
+                                        "instructions": "Which podcast learning style best fits these study notes?",
+                                        "criteria": {
+                                            "Chill Friends Explaining": "Conversational book summary, habits, philosophy, or everyday storytelling",
+                                            "Fast Exam Crash Course": "Dense facts, dates, definitions, formulas, or exam revision material",
+                                            "Curiosity & Deep Dive": "Technical systems, engineering processes, or conceptual deep dives",
+                                        },
+                                    },
+                                    "complexity": {
+                                        "type": "score",
+                                        "instructions": "Rate the conceptual difficulty of these study notes.",
+                                        "criteria": ["Beginner", "Foundational", "Intermediate", "Advanced", "Expert"],
+                                    },
+                                    "exam_dense": {
+                                        "type": "noul",
+                                        "instructions": "Are these notes dense with factual terms that benefit from quiz flashcards?",
+                                    },
+                                },
+                            )
+                            st.session_state["prism_analysis"] = prism_ans
+                        except Exception as e:
+                            st.error(f"Sarvam Prism error: {e}")
+
+            if st.session_state.get("prism_analysis"):
+                pa = st.session_state["prism_analysis"]
+                vibe_ans = pa.get("recommended_vibe", {})
+                comp_ans = pa.get("complexity", {})
+                exam_ans = pa.get("exam_dense", {})
+                vibe_pick = vibe_ans.get("choice", "Chill Friends Explaining")
+                vibe_prob = round((vibe_ans.get("probabilities", {}).get(vibe_pick, 0) * 100))
+                score_val = comp_ans.get("score", 2.0)
+                score_lbl = (comp_ans.get("legend", {}) or {}).get(str(round(score_val)), "Intermediate")
+                exam_prob = round(exam_ans.get("noul", 0.5) * 100)
+                st.markdown(
+                    f'<div class="prism-box"><b>🎯 Sarvam Prism Study Analysis</b><br>'
+                    f'Recommended Vibe: <b>{vibe_pick}</b> ({vibe_prob}% prob) • '
+                    f'Difficulty: <b>{score_lbl}</b> ({score_val:.1f}/4) • '
+                    f'Flashcard Density: <b>{exam_prob}%</b></div>',
+                    unsafe_allow_html=True,
+                )
 
     with right_col:
         with st.container(border=True):
             st.markdown("#### 2. Studio Script & Audio Desk")
             if "script" in st.session_state:
+                if st.session_state.get("used_engine"):
+                    st.caption(f"Generated with **{st.session_state['used_engine']}** — edit lines or emotion tags below:")
                 edited_script = st.text_area(
-                    "Fine-tune lines or emotion tags before recording:",
+                    "Studio Script",
                     value=st.session_state["script"],
                     height=195,
+                    label_visibility="collapsed",
                 )
 
                 turns = []
@@ -1368,13 +1493,9 @@ with ws_tab1:
                                             st.rerun()
             else:
                 st.markdown(
-                    """
-                    <div class="empty-box">
-                        <div style="font-size:2rem;">🎧</div>
-                        <h4>Your Studio Desk Is Ready</h4>
-                        <p>Select a sample topic, drop a PDF, or dictate a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
-                    </div>
-                    """,
+                    '<div class="empty-box"><div style="font-size:2rem;">🎧</div>'
+                    '<h4>Your Studio Desk Is Ready</h4>'
+                    '<p>Select a sample topic, parse a PDF with Document AI, or dictate a voice note on the left, then click <b>Generate Script &amp; Revision</b>.</p></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -1384,17 +1505,13 @@ with ws_tab1:
 with ws_tab2:
     with st.container(border=True):
         st.markdown("#### 💬 Interrupt & Ask the Hosts")
-        st.caption(f"Type or speak a follow-up question—{H1_NAME} & {H2_NAME} will answer aloud.")
+        st.caption(f"Ask a follow-up question about your chapter—{H1_NAME} & {H2_NAME} will answer aloud.")
 
         if not st.session_state.get("source_notes"):
             st.markdown(
-                """
-                <div class="empty-box">
-                    <div style="font-size:1.9rem;">💬</div>
-                    <h4>Generate an Episode First</h4>
-                    <p>Head to the <b>Podcast Studio</b> tab and generate a script so the hosts know your source material.</p>
-                </div>
-                """,
+                '<div class="empty-box"><div style="font-size:1.9rem;">💬</div>'
+                '<h4>Generate an Episode First</h4>'
+                '<p>Head to the <b>Podcast Studio</b> tab and generate a script so the hosts know your source material.</p></div>',
                 unsafe_allow_html=True,
             )
         else:
@@ -1414,10 +1531,11 @@ with ws_tab2:
                     with st.spinner(f"{H1_NAME} & {H2_NAME} are recording an answer..."):
                         try:
                             qa_script = generate_host_qa(
-                                client,
+                                api_key,
                                 st.session_state["source_notes"],
                                 user_q.strip(),
                                 LANG_DESC,
+                                script_engine,
                             )
                             qa_turns, qa_audio = [], bytearray()
                             for line in qa_script.splitlines():
@@ -1453,19 +1571,15 @@ with ws_tab2:
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# TAB 3: QUICK REVISION & 10-LANGUAGE TRANSLATOR
+# TAB 3: REVISION CARD, FEYNMAN MASTERY CHECK (PRISM) & 10-LANGUAGE TRANSLATOR
 # ------------------------------------------------------------------------------
 with ws_tab3:
     if not st.session_state.get("revision"):
         with st.container(border=True):
             st.markdown(
-                """
-                <div class="empty-box">
-                    <div style="font-size:1.9rem;">🧠</div>
-                    <h4>No Revision Card Yet</h4>
-                    <p>Generate a podcast in the <b>Podcast Studio</b> tab to unlock your key takeaways, quiz questions, and 10-language translator.</p>
-                </div>
-                """,
+                '<div class="empty-box"><div style="font-size:1.9rem;">🧠</div>'
+                '<h4>No Revision Card Yet</h4>'
+                '<p>Generate a podcast in the <b>Podcast Studio</b> tab to unlock your takeaways, Sarvam Prism mastery grader, and 10-language translator.</p></div>',
                 unsafe_allow_html=True,
             )
     else:
@@ -1474,6 +1588,58 @@ with ws_tab3:
             with st.container(border=True):
                 st.markdown("#### 🧠 Quick Revision Card (English)")
                 st.markdown(st.session_state["revision"])
+
+            st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown("#### 🎯 Feynman Mastery Check (Sarvam Prism)")
+                st.caption("Explain what you just learned in 1–2 sentences—Sarvam Prism grades your mastery with calibrated probabilities.")
+                feynman_in = st.text_area(
+                    "Your explanation",
+                    height=95,
+                    placeholder="In my own words, the core idea here is...",
+                    label_visibility="collapsed",
+                )
+                if st.button("🎯 Grade My Mastery (Prism)", type="primary", use_container_width=True):
+                    if not api_key:
+                        st.error("Add your Sarvam API Key in the sidebar.")
+                    elif not feynman_in.strip():
+                        st.warning("Write a short explanation first.")
+                    else:
+                        with st.spinner("Evaluating with Sarvam Prism..."):
+                            try:
+                                state_payload = (
+                                    f"SOURCE MATERIAL:\n{st.session_state.get('source_notes', '')[:2500]}\n\n"
+                                    f"STUDENT EXPLANATION:\n{feynman_in.strip()}"
+                                )
+                                m_ans = call_sarvam_prism(
+                                    api_key,
+                                    state_payload,
+                                    {
+                                        "accurate": {
+                                            "type": "noul",
+                                            "instructions": "Is the student's explanation factually accurate according to the source material?",
+                                        },
+                                        "mastery_level": {
+                                            "type": "score",
+                                            "instructions": "Rate the student's conceptual mastery of the source material.",
+                                            "criteria": ["Off-topic", "Surface Recall", "Partial Grasp", "Solid Understanding", "Exam-Ready Mastery"],
+                                        },
+                                    },
+                                )
+                                st.session_state["prism_mastery"] = m_ans
+                            except Exception as e:
+                                st.error(f"Sarvam Prism error: {e}")
+
+                if st.session_state.get("prism_mastery"):
+                    pm = st.session_state["prism_mastery"]
+                    acc_p = round(pm.get("accurate", {}).get("noul", 0) * 100)
+                    sc = pm.get("mastery_level", {}).get("score", 0.0)
+                    lvl = (pm.get("mastery_level", {}).get("legend", {}) or {}).get(str(round(sc)), "Graded")
+                    st.markdown(
+                        f'<div class="prism-box"><b>Result: {lvl}</b> ({sc:.1f}/4.0)<br>'
+                        f'Factual Accuracy Probability: <b>{acc_p}%</b> (via <code>sarvam-prism</code>)</div>',
+                        unsafe_allow_html=True,
+                    )
 
         with rev_r:
             with st.container(border=True):
@@ -1509,7 +1675,6 @@ with ws_tab3:
                                     tr_resp.translated_text,
                                 )
                             except Exception:
-                                # Graceful fallback to Mayura v1
                                 tr_resp = client.text.translate(
                                     input=st.session_state["revision"][:990],
                                     source_language_code="en-IN",
@@ -1536,7 +1701,7 @@ with ws_tab3:
 # ------------------------------------------------------------------------------
 with ws_tab4:
     with st.container(border=True):
-        st.markdown("#### 📊 Beta Tester Telemetry & Sarvam Stack")
+        st.markdown("#### 📊 Beta Tester Telemetry & 8-Product Sarvam Stack")
         m = st.session_state.get("metrics")
         if m:
             d1, d2, d3, d4 = st.columns(4)
@@ -1546,31 +1711,22 @@ with ws_tab4:
             d4.metric("Total Characters", m["chars"])
             st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
             st.write("**Emotion & Sound Tags Triggered:**", ", ".join(m["tags"]))
+            st.write("**Active Script Engine:**", st.session_state.get("used_engine", script_engine))
             st.write("**Audio Config:** `bulbul:v4-pro` • `24000 Hz` MP3 streaming • Auto-chunked under 420 chars")
         else:
             st.info("Record a podcast in the **Podcast Studio** tab to populate live latency and tag diagnostics.")
 
         st.divider()
         st.markdown(
-            """
-            <div class="card-grid-4">
-                <div class="clean-card">
-                    <div class="card-title">🧠 Sarvam 105B</div>
-                    <div class="card-desc">Podcast scripts, revision quiz, live Q&A, and PodBot study companion.</div>
-                </div>
-                <div class="clean-card">
-                    <div class="card-title">🎧 Bulbul v4 Pro</div>
-                    <div class="card-desc">24kHz multi-speaker audio, emotion cues, retakes, and spoken PodBot replies.</div>
-                </div>
-                <div class="clean-card">
-                    <div class="card-title">🎙️ Saaras v4</div>
-                    <div class="card-desc">Uploaded voice notes + live browser microphone dictation to study text.</div>
-                </div>
-                <div class="clean-card">
-                    <div class="card-title">🌐 Mayura & Sarvam Translate</div>
-                    <div class="card-desc">Colloquial and academic translation across 10 Indian languages.</div>
-                </div>
-            </div>
-            """,
+            '<div class="card-grid-4">'
+            '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Podcast scripts, revision quiz, live Q&A, and PodBot study companion.</div></div>'
+            '<div class="clean-card"><div class="card-title">🎧 Bulbul v4 Pro</div><div class="card-desc">24kHz multi-speaker audio, emotion cues, retakes, and spoken PodBot replies.</div></div>'
+            '<div class="clean-card"><div class="card-title">🎯 Sarvam Prism</div><div class="card-desc">Calibrated study difficulty analyzer and Feynman mastery grader.</div></div>'
+            '<div class="clean-card"><div class="card-title">⚡ Token Factory</div><div class="card-desc">Multi-model switcher (DeepSeek V4.1 Flash, GLM-5.3 Flash, Gemma 4).</div></div>'
+            '<div class="clean-card"><div class="card-title">🎙️ Saaras v4</div><div class="card-desc">Raw multilingual voice note & lecture clip transcription.</div></div>'
+            '<div class="clean-card"><div class="card-title">✍️ Sarvam Dictate</div><div class="card-desc">Clean dictation stripping filler words and false starts.</div></div>'
+            '<div class="clean-card"><div class="card-title">📑 Document AI</div><div class="card-desc">Async Vision OCR PDF parser extracting clean Markdown.</div></div>'
+            '<div class="clean-card"><div class="card-title">🌐 Mayura & Translate</div><div class="card-desc">Colloquial and academic translation across 10 Indian languages.</div></div>'
+            '</div>',
             unsafe_allow_html=True,
         )
