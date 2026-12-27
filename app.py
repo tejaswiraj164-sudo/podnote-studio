@@ -615,4 +615,3 @@ with right_col:
             <p>Pick a sample book chapter, drop a PDF, or transcribe a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
         </div>
         """, unsafe_allow_html=True)
-        """, unsafe_allow_html=True)
