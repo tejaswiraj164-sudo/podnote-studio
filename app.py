@@ -157,6 +157,13 @@ st.markdown("""
         padding: 18px 22px;
         margin-top: 16px;
     }
+    .qa-card {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.10), rgba(236, 72, 153, 0.10));
+        border: 1px solid rgba(251, 146, 60, 0.3);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-top: 16px;
+    }
     .bubble-1 {
         background: rgba(99, 102, 241, 0.13);
         border: 1px solid rgba(99, 102, 241, 0.2);
@@ -209,12 +216,12 @@ st.markdown("""
     <div>
         <div class="on-air"><span class="pulse-dot"></span> ON AIR • AI PODCAST STUDIO</div>
         <div class="hero-title">🎙️ PodNote Studio</div>
-        <div class="hero-sub">NotebookLM for India — Turn PDFs & voice notes into expressive 2-host podcasts & multilingual study cards • Powered by Sarvam's latest TTS model (AI-generated voice)</div>
+        <div class="hero-sub">NotebookLM for India — Turn books, PDFs & voice notes into expressive 2-host podcasts, interactive voice Q&A & multilingual revision cards • Powered by Sarvam AI (AI-generated voice)</div>
         <div class="pill-row">
             <span class="pill">🎧 2-Host AI Banter</span>
-            <span class="pill">🎙️ Voice-to-Podcast (Saaras)</span>
+            <span class="pill">💬 Ask the Hosts (Voice Q&A)</span>
+            <span class="pill">🎙️ Saaras STT</span>
             <span class="pill">🌐 Mayura Translate</span>
-            <span class="pill">⚡ 24kHz Studio Audio</span>
         </div>
     </div>
     <div class="eq-wrap" title="Studio Audio Engine">
@@ -254,15 +261,26 @@ TRANSLATE_LANGS = {
 }
 
 SAMPLES = {
+    "📖 Book Chapter": "In Atomic Habits, James Clear argues that real change comes from the compound effect of tiny one percent daily improvements rather than massive overnight transformations. Habits follow a four-step loop: cue, craving, response, and reward. To build a good habit, make it obvious, attractive, easy, and satisfying. Instead of focusing only on goals, focus on identity—every small action is a vote for the type of person you wish to become.",
     "⚡ Engineering": "Cryogenic Air Separation Units (ASUs) separate atmospheric air into pure oxygen, nitrogen, and argon using fractional distillation at extremely low temperatures around minus 185 degrees Celsius. First, air is compressed and purified to remove moisture and carbon dioxide so they do not freeze inside the heat exchangers. Then, the air is cooled until it liquefies and fed into a double distillation column, where nitrogen boils off at the top and liquid oxygen collects at the bottom.",
     "📜 History / UPSC": "The Maurya Empire, founded by Chandragupta Maurya in 322 BCE with the guidance of Chanakya, was the first pan-Indian empire. Its most famous ruler, Ashoka the Great, expanded the empire to its peak before the Kalinga War in 261 BCE transformed him. Shocked by the massive loss of life, Ashoka embraced Buddhism and spread the policy of Dhamma through rock and pillar edicts across the subcontinent.",
-    "💡 Startup Case": "UPI, launched by NPCI in 2016, completely revolutionized digital payments in India by allowing instant, zero-fee bank-to-bank transfers using just a mobile phone. Unlike traditional card networks that charge 2 percent merchant fees, UPI's open interoperable architecture enabled street vendors and billion-dollar apps alike to accept payments seamlessly, crossing over 15 billion monthly transactions."
 }
 
-# --- SIDEBAR CONTROLS ---
+# --- SIDEBAR CONTROLS (WITH ST.SECRETS AUTO-CONNECT) ---
 with st.sidebar:
     st.markdown("### ⚙️ Studio Controls")
-    api_key = st.text_input("Sarvam API Key", type="password", placeholder="Paste your key...")
+    try:
+        secret_key = st.secrets.get("SARVAM_API_KEY", "")
+    except Exception:
+        secret_key = ""
+
+    if secret_key:
+        st.success("🔑 Studio API connected")
+        custom_key = st.text_input("Use your own key (optional)", type="password", placeholder="Leave blank to use demo key")
+        api_key = custom_key.strip() or secret_key
+    else:
+        api_key = st.text_input("Sarvam API Key", type="password", placeholder="Paste your key...")
+
     lang_choice = st.selectbox("Language & Hosts", list(LANG_PRESETS.keys()))
     style = st.selectbox("Podcast Vibe", ["Chill Friends Explaining", "Fast Exam Crash Course", "Curiosity & Deep Dive"])
     pace = st.slider("Speaking Speed", 0.8, 1.3, 1.0, 0.05)
@@ -316,6 +334,28 @@ Notes:
     script_part = script_part.replace("---SCRIPT---", "").strip()
     return script_part, rev_part.strip()
 
+def generate_host_qa(client, notes_text, question, lang_desc):
+    prompt = f"""A listener just interrupted your 2-host podcast with a question.
+Write a crisp 2-turn spoken reply (HOST1 answers directly, HOST2 adds a quick relatable analogy or takeaway).
+Language: {lang_desc}.
+Rules:
+1. Format EXACTLY as:
+HOST1: <1 short spoken sentence under 160 chars>
+HOST2: <1 short spoken sentence under 160 chars>
+2. Spell out numbers in words. Optional: start one line with <happy>. No markdown or parentheses.
+
+Source notes:
+{notes_text[:2000]}
+
+Listener question: {question}"""
+
+    resp = client.chat.completions(
+        model="sarvam-105b-conversations",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.7,
+    )
+    return resp.choices[0].message.content.strip()
+
 def record_single_turn(client, voice, text_line):
     t0 = time.time()
     buf = bytearray()
@@ -337,19 +377,19 @@ with left_col:
     st.markdown("### 1. Source Material")
     st.caption("Quick-fill a sample to test instantly:")
     sc1, sc2, sc3 = st.columns(3)
-    if sc1.button("⚡ Engineering", use_container_width=True):
+    if sc1.button("📖 Book Chapter", use_container_width=True):
+        st.session_state["sample_text"] = SAMPLES["📖 Book Chapter"]
+    if sc2.button("⚡ Engineering", use_container_width=True):
         st.session_state["sample_text"] = SAMPLES["⚡ Engineering"]
-    if sc2.button("📜 History", use_container_width=True):
+    if sc3.button("📜 History", use_container_width=True):
         st.session_state["sample_text"] = SAMPLES["📜 History / UPSC"]
-    if sc3.button("💡 Startup", use_container_width=True):
-        st.session_state["sample_text"] = SAMPLES["💡 Startup Case"]
 
     tab1, tab2, tab3 = st.tabs(["📝 Paste Notes", "📄 Upload PDF", "🎙️ Voice Note"])
     raw_notes = ""
 
     with tab1:
         pasted = st.text_area(
-            "Study notes or topic:",
+            "Book summary, study notes, or topic:",
             value=st.session_state.get("sample_text", ""),
             height=190,
             placeholder="Paste notes or click a sample button above..."
@@ -358,14 +398,14 @@ with left_col:
             raw_notes = pasted.strip()
 
     with tab2:
-        pdf = st.file_uploader("Drop your lecture PDF here", type=["pdf"])
+        pdf = st.file_uploader("Drop your book chapter or lecture PDF here", type=["pdf"])
         if pdf:
             reader = PdfReader(pdf)
             raw_notes = "\n".join(p.extract_text() or "" for p in reader.pages[:5]).strip()
             st.success(f"Loaded {len(reader.pages)} page(s).")
 
     with tab3:
-        st.caption("Speak or upload a short lecture clip (under 30s) — powered by Sarvam Saaras STT.")
+        st.caption("Upload a short voice memo or lecture clip (under 30s) — powered by Sarvam Saaras STT.")
         audio_clip = st.file_uploader("Upload voice note (WAV / MP3 / M4A)", type=["wav", "mp3", "m4a", "ogg"])
         if audio_clip and st.button("🗣️ Transcribe Voice Note (Saaras)", use_container_width=True):
             if not api_key:
@@ -395,10 +435,12 @@ with left_col:
             with st.spinner("Writing spoken script & study takeaways..."):
                 try:
                     script_txt, rev_txt = generate_script_and_revision(client, raw_notes, LANG_DESC, style)
+                    st.session_state["source_notes"] = raw_notes
                     st.session_state["script"] = script_txt
                     st.session_state["revision"] = rev_txt
                     st.session_state.pop("translated_revision", None)
                     st.session_state.pop("turn_audios", None)
+                    st.session_state.pop("qa_result", None)
                     st.session_state.pop("metrics", None)
                 except Exception as e:
                     st.error(f"Script error: {e}")
@@ -491,6 +533,45 @@ with right_col:
             st.audio(full_audio, format="audio/mp3")
             st.download_button("⬇️ Download Full Podcast MP3", full_audio, file_name="podnote_episode.mp3", mime="audio/mp3")
 
+            # --- INTERACTIVE "ASK THE HOSTS" VOICE Q&A ---
+            st.markdown('<div class="qa-card"><b>💬 Interrupt & Ask the Hosts</b><br><span style="font-size:0.84rem; color:#cbd5e1;">Confused about a concept? Ask a follow-up question and hear the hosts explain it live.</span></div>', unsafe_allow_html=True)
+            qa_col1, qa_col2 = st.columns([3, 1])
+            user_q = qa_col1.text_input("Ask a question:", placeholder="e.g., Give me a simple real-life example of this...", label_visibility="collapsed")
+            if qa_col2.button("🎙️ Ask", use_container_width=True):
+                if not api_key:
+                    st.error("Paste your Sarvam API Key in the sidebar.")
+                elif not user_q.strip():
+                    st.warning("Type a question first.")
+                else:
+                    client = SarvamAI(api_subscription_key=api_key, timeout=90)
+                    with st.spinner(f"{H1_NAME} & {H2_NAME} are answering..."):
+                        try:
+                            qa_script = generate_host_qa(client, st.session_state.get("source_notes", raw_notes), user_q.strip(), LANG_DESC)
+                            qa_turns, qa_audio = [], bytearray()
+                            for line in qa_script.splitlines():
+                                line = line.strip()
+                                if line.upper().startswith("HOST1:"):
+                                    c = clean_line(line.split(":", 1)[1])
+                                    if c:
+                                        b, _ = record_single_turn(client, H1_VOICE, c)
+                                        qa_audio.extend(b)
+                                        qa_turns.append((H1_NAME, c, "bubble-1"))
+                                elif line.upper().startswith("HOST2:"):
+                                    c = clean_line(line.split(":", 1)[1])
+                                    if c:
+                                        b, _ = record_single_turn(client, H2_VOICE, c)
+                                        qa_audio.extend(b)
+                                        qa_turns.append((H2_NAME, c, "bubble-2"))
+                            st.session_state["qa_result"] = (qa_turns, bytes(qa_audio))
+                        except Exception as e:
+                            st.error(f"Host Q&A error: {e}")
+
+            if st.session_state.get("qa_result"):
+                qa_turns, qa_bytes = st.session_state["qa_result"]
+                st.audio(qa_bytes, format="audio/mp3")
+                for name, txt, css in qa_turns:
+                    st.markdown(f'<div class="{css}"><div class="host-tag">{name} (Live Q&A)</div>{txt}</div>', unsafe_allow_html=True)
+
             with st.expander("🎚️ Interactive Transcript & Per-Line Retake", expanded=False):
                 st.caption("Want stronger emotion on a specific line? Click Retake to re-record just that turn.")
                 for i, (name, voice, text_line, css_class) in enumerate(turns):
@@ -531,6 +612,7 @@ with right_col:
                 <rect x="126" y="17" width="5" height="10" rx="2.5" fill="#6366f1" opacity="0.4"/>
             </svg>
             <h4>Your Studio Desk Is Ready</h4>
-            <p>Pick a sample topic, drop a lecture PDF, or transcribe a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
+            <p>Pick a sample book chapter, drop a PDF, or transcribe a voice note on the left, then click <b>Generate Script & Revision</b>.</p>
         </div>
+        """, unsafe_allow_html=True)
         """, unsafe_allow_html=True)
