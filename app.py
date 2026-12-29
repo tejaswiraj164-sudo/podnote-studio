@@ -78,10 +78,10 @@ THEMES = {
         "shadow": "0 14px 36px rgba(0, 0, 0, 0.45)",
         "logo_bg_1": "#6366f1",
         "logo_bg_2": "#a855f7",
-        "bot_body": "#1e1b4b",
+        "bot_btn_bg": "linear-gradient(135deg, #312e81, #4f46e5)",
+        "bot_btn_text": "#ffffff",
         "bot_stroke": "#818cf8",
         "bot_glow": "0 8px 24px rgba(99, 102, 241, 0.45)",
-        "bot_eye": "#38bdf8",
         "preview_label": "LIVE STUDIO PREVIEW • HINGLISH",
         "prism_bg": "rgba(99, 102, 241, 0.10)",
     },
@@ -125,10 +125,10 @@ THEMES = {
         "shadow": "0 3px 0 #e4d7c7, 0 12px 28px rgba(28, 22, 19, 0.06)",
         "logo_bg_1": "#c2410c",
         "logo_bg_2": "#d97706",
-        "bot_body": "#ffffff",
-        "bot_stroke": "#c2410c",
-        "bot_glow": "0 3px 0 #e4d7c7, 0 10px 22px rgba(194, 65, 12, 0.22)",
-        "bot_eye": "#0f766e",
+        "bot_btn_bg": "linear-gradient(135deg, #c2410c, #ea580c)",
+        "bot_btn_text": "#ffffff",
+        "bot_stroke": "#fed7aa",
+        "bot_glow": "0 8px 22px rgba(194, 65, 12, 0.32)",
         "preview_label": "PAPER ATELIER • AUDIO BOOK CLUB",
         "prism_bg": "#fffbeb",
     },
@@ -138,7 +138,6 @@ T = THEMES[st.session_state["theme_mode"]]
 IS_DARK = st.session_state["theme_mode"] == "Dark"
 IS_LANDING = st.session_state["view"] == "landing"
 
-# Single-line SVG so Streamlit Markdown NEVER renders it as a code block
 BRAND_SVG = (
     f'<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">'
     f'<defs><linearGradient id="pnGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">'
@@ -164,7 +163,7 @@ section[data-testid="stSidebar"],
     else ""
 )
 
-# --- COMPLETE THEME-SAFE CSS (FIXES EVERY LIGHT-MODE ICON, DROPDOWN & PASSWORD BOX) ---
+# --- COMPLETE THEME-SAFE CSS ---
 st.markdown(
     f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
@@ -176,7 +175,7 @@ st.markdown(
 
 .stDeployButton, footer, #MainMenu {{ visibility: hidden !important; }}
 
-/* FIX TOP-RIGHT STREAMLIT TOOLBAR & SIDEBAR COLLAPSE ICONS IN BOTH MODES */
+/* TOP-RIGHT STREAMLIT TOOLBAR & SIDEBAR COLLAPSE ICONS */
 header[data-testid="stHeader"] {{
     background: transparent !important;
 }}
@@ -211,7 +210,7 @@ header[data-testid="stHeader"] svg path,
 
 .block-container {{
     padding-top: 1.5rem !important;
-    padding-bottom: 5.5rem !important;
+    padding-bottom: 6rem !important;
     max-width: 1220px !important;
 }}
 
@@ -260,7 +259,7 @@ section[data-testid="stSidebar"] span {{
     box-shadow: {T["shadow"]} !important;
 }}
 
-/* FORCE-OVERRIDE TEXT INPUTS, PASSWORD WRAPPERS & EYE ICON IN LIGHT MODE */
+/* TEXT INPUTS, PASSWORD WRAPPERS & TEXTAREAS */
 [data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
 [data-testid="stTextInput"] div[data-baseweb="input"],
 [data-testid="stTextInput"] div[data-baseweb="base-input"],
@@ -301,7 +300,7 @@ section[data-testid="stSidebar"] span {{
     color: {T["muted"]} !important;
 }}
 
-/* FORCE-OVERRIDE EVERY SELECTBOX & DROPDOWN ELEMENT IN BOTH MODES */
+/* SELECTBOX & DROPDOWN MENUS */
 [data-testid="stSelectbox"] div[data-baseweb="select"],
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
@@ -339,32 +338,71 @@ li[aria-selected="true"] {{
     color: {T["text"]} !important;
 }}
 
-/* POPOVER (PODBOT PANEL) */
+/* REAL WORKING FLOATING PODBOT BUTTON & CHAT POPOVER */
+div[data-testid="stPopover"] {{
+    position: fixed !important;
+    bottom: 62px !important;
+    right: 20px !important;
+    z-index: 99999 !important;
+    width: auto !important;
+}}
+div[data-testid="stPopover"] button,
+button[data-testid="stPopoverButton"] {{
+    background: {T["bot_btn_bg"]} !important;
+    color: {T["bot_btn_text"]} !important;
+    border: 2px solid {T["bot_stroke"]} !important;
+    border-radius: 999px !important;
+    padding: 0.55rem 1.2rem !important;
+    min-height: 46px !important;
+    width: auto !important;
+    font-weight: 700 !important;
+    box-shadow: {T["bot_glow"]} !important;
+    transition: transform 0.18s ease, filter 0.18s ease !important;
+    animation: podfloat 3.2s ease-in-out infinite;
+}}
+div[data-testid="stPopover"] button:hover,
+button[data-testid="stPopoverButton"]:hover {{
+    transform: translateY(-2px) !important;
+    filter: brightness(1.07) !important;
+    animation: none !important;
+}}
+div[data-testid="stPopover"] button p,
+div[data-testid="stPopover"] button span,
+div[data-testid="stPopover"] button div,
+button[data-testid="stPopoverButton"] p,
+button[data-testid="stPopoverButton"] span {{
+    color: {T["bot_btn_text"]} !important;
+    font-weight: 700 !important;
+}}
+div[data-testid="stPopover"] button svg,
+div[data-testid="stPopover"] button svg path,
+button[data-testid="stPopoverButton"] svg,
+button[data-testid="stPopoverButton"] svg path {{
+    color: {T["bot_btn_text"]} !important;
+    fill: {T["bot_btn_text"]} !important;
+}}
 [data-testid="stPopoverBody"] {{
     background-color: {T["surface"]} !important;
     border: 1px solid {T["border"]} !important;
     border-radius: 18px !important;
     color: {T["text"]} !important;
     box-shadow: {T["shadow"]} !important;
+    min-width: 320px !important;
+    max-width: 380px !important;
 }}
-[data-testid="stPopover"] > button {{
-    background-color: {T["surface"]} !important;
+[data-testid="stPopoverBody"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stPopoverBody"] [data-testid="stCheckbox"] label p {{
     color: {T["text"]} !important;
-    border: 1px solid {T["border"]} !important;
-    border-radius: 12px !important;
-    font-weight: 600 !important;
 }}
-[data-testid="stPopover"] > button p,
-[data-testid="stPopover"] > button svg {{
-    color: {T["text"]} !important;
-    fill: {T["text"]} !important;
+[data-testid="stPopoverBody"] div.stButton > button[kind="primary"] p {{
+    color: #ffffff !important;
 }}
-[data-testid="stPopover"] > button:hover {{
-    border-color: {T["accent"]} !important;
-    background-color: {T["surface_2"]} !important;
+@keyframes podfloat {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50% {{ transform: translateY(-5px); }}
 }}
 
-/* SLIDER & TOGGLE */
+/* SLIDER & FILE UPLOADER */
 div[data-testid="stSlider"] [role="slider"] {{
     background-color: {T["accent"]} !important;
     border: 2px solid #ffffff !important;
@@ -373,8 +411,6 @@ div[data-testid="stSlider"] [data-testid="stThumbValue"] {{
     color: {T["accent"]} !important;
     font-weight: 700 !important;
 }}
-
-/* FILE UPLOADER & AUDIO INPUT */
 [data-testid="stFileUploaderDropzone"] {{
     background-color: {T["surface_2"]} !important;
     border: 1.5px dashed {T["border_hover"]} !important;
@@ -409,7 +445,6 @@ div.stButton > button[kind="primary"]:hover {{
     filter: brightness(1.07);
     transform: translateY(-1px);
 }}
-
 div.stButton > button[kind="secondary"],
 div.stDownloadButton > button {{
     background-color: {T["surface"]} !important;
@@ -750,65 +785,7 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .empty-box h4 {{ margin: 10px 0 6px 0; color: {T["text"]}; }}
 .empty-box p {{ margin: 0; color: {T["muted"]}; font-size: 0.9rem; }}
-
-/* COMPACT FLOATING PODBOT MASCOT (NEVER OVERLAPS TEXT) */
-.podbot-float {{
-    position: fixed;
-    bottom: 58px;
-    right: 18px;
-    z-index: 999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    pointer-events: none;
-}}
-.podbot-avatar {{
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    background: {T["bot_body"]};
-    border: 2px solid {T["bot_stroke"]};
-    box-shadow: {T["bot_glow"]};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: podfloat 3s ease-in-out infinite;
-}}
-.podbot-label {{
-    background: {T["surface"]};
-    color: {T["text"]};
-    border: 1px solid {T["border"]};
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-size: 0.66rem;
-    font-weight: 700;
-    box-shadow: {T["shadow"]};
-}}
-@keyframes podfloat {{
-    0%, 100% {{ transform: translateY(0px); }}
-    50% {{ transform: translateY(-6px); }}
-}}
 </style>""",
-    unsafe_allow_html=True,
-)
-
-# --- COMPACT FLOATING ANIMATED PODBOT ---
-st.markdown(
-    f'<div class="podbot-float">'
-    f'<div class="podbot-avatar">'
-    f'<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    f'<line x1="16" y1="3" x2="16" y2="7" stroke="{T["bot_stroke"]}" stroke-width="2.2" stroke-linecap="round"/>'
-    f'<circle cx="16" cy="3" r="2" fill="{T["bot_eye"]}"/>'
-    f'<rect x="6" y="8" width="20" height="16" rx="6" stroke="{T["bot_stroke"]}" stroke-width="2.2"/>'
-    f'<circle cx="12.5" cy="15.5" r="2.1" fill="{T["bot_eye"]}"/>'
-    f'<circle cx="19.5" cy="15.5" r="2.1" fill="{T["bot_eye"]}"/>'
-    f'<path d="M12.5 20C13.6 21.2 18.4 21.2 19.5 20" stroke="{T["bot_stroke"]}" stroke-width="1.8" stroke-linecap="round"/>'
-    f'<rect x="3" y="13" width="2.5" height="6" rx="1.2" fill="{T["bot_stroke"]}"/>'
-    f'<rect x="26.5" y="13" width="2.5" height="6" rx="1.2" fill="{T["bot_stroke"]}"/>'
-    f'</svg></div>'
-    f'<div class="podbot-label">PodBot</div>'
-    f'</div>',
     unsafe_allow_html=True,
 )
 
@@ -876,7 +853,6 @@ def clean_line(text):
     return re.sub(r'\s+', ' ', text).strip()[:420]
 
 def call_chat_engine(api_key, messages, engine_label="Sarvam 105B Conversations (Native)", temperature=0.75):
-    """Supports both native Sarvam 105B SDK and Sarvam Token Factory (/v2/chat/completions)."""
     mode, model_id = SCRIPT_ENGINES.get(engine_label, ("sdk", "sarvam-105b-conversations"))
     if mode == "token_factory":
         try:
@@ -889,7 +865,7 @@ def call_chat_engine(api_key, messages, engine_label="Sarvam 105B Conversations 
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"].strip(), f"Token Factory ({model_id})"
         except Exception:
-            pass  # Graceful fallback to native Sarvam 105B
+            pass
     client = SarvamAI(api_subscription_key=api_key, timeout=90)
     resp = client.chat.completions(
         model="sarvam-105b-conversations",
@@ -899,7 +875,6 @@ def call_chat_engine(api_key, messages, engine_label="Sarvam 105B Conversations 
     return resp.choices[0].message.content.strip(), "Sarvam 105B Conversations"
 
 def call_sarvam_prism(api_key, state_text, questions):
-    """Calls Sarvam Prism Decisions API (POST /v2/systemone) with calibrated probabilities."""
     r = httpx.post(
         "https://api.sarvam.ai/v2/systemone",
         headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
@@ -910,7 +885,6 @@ def call_sarvam_prism(api_key, state_text, questions):
     return r.json().get("answers", {})
 
 def call_sarvam_dictate(api_key, filename, file_bytes, mime_type):
-    """Calls Sarvam Dictate API (POST /v2/dictate) for clean, filler-free dictation."""
     r = httpx.post(
         "https://api.sarvam.ai/v2/dictate",
         headers={"api-subscription-key": api_key},
@@ -923,7 +897,6 @@ def call_sarvam_dictate(api_key, filename, file_bytes, mime_type):
     return data.get("text") or data.get("transcript") or (data.get("output", {}) or {}).get("text", "")
 
 def call_sarvam_doc_ai(api_key, filename, file_bytes, language="en-IN"):
-    """Submits a Sarvam Document AI Parse job (/doc-ai/v1/job/parse), polls status, and extracts Markdown."""
     headers = {"api-subscription-key": api_key}
     r = httpx.post(
         "https://api.sarvam.ai/doc-ai/v1/job/parse",
@@ -1043,8 +1016,9 @@ def record_single_turn(client, voice, text_line, lang_code, pace_val):
         buf.extend(chunk)
     return bytes(buf), round(time.time() - t0, 2)
 
-def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", lang_code="en-IN"):
-    container = st.popover("🤖 PodBot", use_container_width=True) if hasattr(st, "popover") else st.expander("🤖 PodBot")
+def render_floating_podbot(active_api_key, voice_speaker="shubh_enhi_companion", lang_code="en-IN"):
+    """Real interactive floating PodBot pinned to bottom-right via CSS."""
+    container = st.popover("🤖 PodBot", use_container_width=False) if hasattr(st, "popover") else st.expander("🤖 PodBot")
     with container:
         st.markdown("**🤖 PodBot Study Companion**")
         st.caption("Powered by Sarvam 105B + Bulbul v4 Pro")
@@ -1083,14 +1057,12 @@ def render_podbot_popover(active_api_key, voice_speaker="shubh_enhi_companion", 
 # UI 1: DESIGNER LANDING PAGE (MIDNIGHT STUDIO vs. PAPER ATELIER)
 # ==============================================================================
 if IS_LANDING:
-    nav_l, nav_sp, nav_bot, nav_theme, nav_cta = st.columns([3.4, 2.7, 1.4, 1.6, 1.8], vertical_alignment="center")
+    nav_l, nav_sp, nav_theme, nav_cta = st.columns([3.8, 3.8, 1.6, 1.8], vertical_alignment="center")
     with nav_l:
         st.markdown(
             f'<div class="brand-row">{BRAND_SVG}<span class="brand-name">PodNote Studio</span><span class="brand-badge">8 Sarvam Products</span></div>',
             unsafe_allow_html=True,
         )
-    with nav_bot:
-        render_podbot_popover(get_secret_key())
     with nav_theme:
         mode_lbl = "☀️ Paper Light" if IS_DARK else "🌙 Studio Dark"
         st.button(mode_lbl, key="nav_theme_landing", on_click=toggle_theme, use_container_width=True)
@@ -1178,6 +1150,7 @@ if IS_LANDING:
         unsafe_allow_html=True,
     )
 
+    render_floating_podbot(get_secret_key())
     st.stop()
 
 
@@ -1208,8 +1181,8 @@ with st.sidebar:
 
 H1_VOICE, H2_VOICE, LANG_CODE, H1_NAME, H2_NAME, LANG_DESC = LANG_PRESETS[lang_choice]
 
-# Workspace Top Bar
-ws_back, ws_title, ws_sp, ws_bot, ws_theme = st.columns([1.2, 4.3, 2.0, 1.5, 1.7], vertical_alignment="center")
+# Clean Workspace Top Bar (Home + Brand + Corner Theme Toggle)
+ws_back, ws_title, ws_sp, ws_theme = st.columns([1.2, 4.8, 3.2, 1.8], vertical_alignment="center")
 with ws_back:
     if st.button("← Home", key="back_home", use_container_width=True):
         st.session_state["view"] = "landing"
@@ -1219,8 +1192,6 @@ with ws_title:
         f'<div class="brand-row">{BRAND_SVG}<span class="brand-name">PodNote Studio</span><span class="brand-badge">{H1_NAME} &amp; {H2_NAME}</span></div>',
         unsafe_allow_html=True,
     )
-with ws_bot:
-    render_podbot_popover(api_key, H1_VOICE, LANG_CODE)
 with ws_theme:
     mode_lbl = "☀️ Paper Light" if IS_DARK else "🌙 Studio Dark"
     st.button(mode_lbl, key="nav_theme_studio", on_click=toggle_theme, use_container_width=True)
@@ -1730,3 +1701,5 @@ with ws_tab4:
             '</div>',
             unsafe_allow_html=True,
         )
+
+render_floating_podbot(api_key, H1_VOICE, LANG_CODE)
