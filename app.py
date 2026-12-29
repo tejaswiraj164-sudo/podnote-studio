@@ -16,7 +16,7 @@ st.set_page_config(
 
 # --- APP STATE ---
 if "view" not in st.session_state:
-    st.session_state["view"] = "landing"  # "landing" (UI 1) or "studio" (UI 2)
+    st.session_state["view"] = "landing"
 if "theme_mode" not in st.session_state:
     st.session_state["theme_mode"] = "Dark"
 if "qa_history" not in st.session_state:
@@ -35,9 +35,7 @@ def toggle_theme():
         "Light" if st.session_state["theme_mode"] == "Dark" else "Dark"
     )
 
-# --- TWO DISTINCT GRAPHICAL DESIGN SYSTEMS ---
-# Dark  = "Midnight Studio" (Obsidian, Space Grotesk, Indigo/Pink Neon)
-# Light = "Paper Atelier"   (Warm Editorial Cream, Fraunces Serif, Terracotta & Forest Teal)
+# --- TWO DISTINCT DESIGN SYSTEMS ---
 THEMES = {
     "Dark": {
         "scheme": "dark",
@@ -65,6 +63,7 @@ THEMES = {
         "accent_soft": "rgba(99, 102, 241, 0.15)",
         "accent_text": "#a5b4fc",
         "highlight_grad": "linear-gradient(90deg, #818cf8, #f472b6)",
+        "tab_shadow": "0 4px 16px rgba(99, 102, 241, 0.35)",
         "b1_bg": "rgba(99, 102, 241, 0.13)",
         "b1_border": "rgba(129, 140, 248, 0.28)",
         "b1_stripe": "#6366f1",
@@ -74,7 +73,7 @@ THEMES = {
         "success_bg": "rgba(16, 185, 129, 0.13)",
         "success_border": "rgba(16, 185, 129, 0.32)",
         "success_text": "#6ee7b7",
-        "card_radius": "18px",
+        "card_radius": "20px",
         "shadow": "0 14px 36px rgba(0, 0, 0, 0.45)",
         "logo_bg_1": "#6366f1",
         "logo_bg_2": "#a855f7",
@@ -82,7 +81,6 @@ THEMES = {
         "bot_btn_text": "#ffffff",
         "bot_stroke": "#818cf8",
         "bot_glow": "0 8px 24px rgba(99, 102, 241, 0.45)",
-        "preview_label": "LIVE STUDIO PREVIEW • HINGLISH",
         "prism_bg": "rgba(99, 102, 241, 0.10)",
     },
     "Light": {
@@ -112,6 +110,7 @@ THEMES = {
         "accent_soft": "#fef3c7",
         "accent_text": "#9a3412",
         "highlight_grad": "linear-gradient(90deg, #c2410c, #0f766e)",
+        "tab_shadow": "0 4px 14px rgba(194, 65, 12, 0.28)",
         "b1_bg": "#fff7ed",
         "b1_border": "#fdba74",
         "b1_stripe": "#c2410c",
@@ -129,7 +128,6 @@ THEMES = {
         "bot_btn_text": "#ffffff",
         "bot_stroke": "#fed7aa",
         "bot_glow": "0 8px 22px rgba(194, 65, 12, 0.32)",
-        "preview_label": "PAPER ATELIER • AUDIO BOOK CLUB",
         "prism_bg": "#fffbeb",
     },
 }
@@ -138,6 +136,7 @@ T = THEMES[st.session_state["theme_mode"]]
 IS_DARK = st.session_state["theme_mode"] == "Dark"
 IS_LANDING = st.session_state["view"] == "landing"
 
+# --- SINGLE-LINE SVG ASSETS (NEVER RENDER AS CODE BLOCKS) ---
 BRAND_SVG = (
     f'<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">'
     f'<defs><linearGradient id="pnGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">'
@@ -150,6 +149,100 @@ BRAND_SVG = (
     f'<rect x="24" y="16" width="3" height="6" rx="1.5" fill="#FFFFFF" opacity="0.8"/>'
     f'</svg>'
 )
+
+if IS_DARK:
+    HERO_ART_SVG = (
+        '<svg viewBox="0 0 460 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<defs>'
+        '<linearGradient id="bgD" x1="0" y1="0" x2="460" y2="220" gradientUnits="userSpaceOnUse">'
+        '<stop stop-color="#171933"/><stop offset="0.55" stop-color="#121324"/><stop offset="1" stop-color="#22132b"/>'
+        '</linearGradient>'
+        '<linearGradient id="waveD" x1="70" y1="110" x2="390" y2="110" gradientUnits="userSpaceOnUse">'
+        '<stop stop-color="#6366f1"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/>'
+        '</linearGradient>'
+        '<radialGradient id="orbD1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(115 55) rotate(45) scale(110)">'
+        '<stop stop-color="#6366f1" stop-opacity="0.35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<radialGradient id="orbD2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 165) rotate(45) scale(115)">'
+        '<stop stop-color="#ec4899" stop-opacity="0.28"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+        '<rect width="460" height="220" rx="16" fill="url(#bgD)"/>'
+        '<rect width="460" height="220" rx="16" fill="url(#orbD1)"/>'
+        '<rect width="460" height="220" rx="16" fill="url(#orbD2)"/>'
+        '<circle cx="230" cy="108" r="78" stroke="#818cf8" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="4 6"/>'
+        '<circle cx="230" cy="108" r="54" stroke="#f472b6" stroke-opacity="0.2" stroke-width="1.2"/>'
+        '<path d="M52 110 C82 110, 92 66, 120 66 C148 66, 154 146, 182 146 C206 146, 214 54, 230 54 C246 54, 254 146, 278 146 C306 146, 312 66, 340 66 C368 66, 378 110, 408 110" stroke="url(#waveD)" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>'
+        '<path d="M72 110 C98 110, 110 86, 134 86 C158 86, 166 130, 192 130 C212 130, 218 82, 230 82 C242 82, 248 130, 268 130 C294 130, 302 86, 326 86 C350 86, 362 110, 388 110" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>'
+        '<g transform="translate(168 124)">'
+        '<path d="M62 12 C42 2, 18 2, 4 10 L4 54 C18 46, 42 46, 62 56 Z" fill="#1e2242" stroke="#818cf8" stroke-width="1.8"/>'
+        '<path d="M62 12 C82 2, 106 2, 120 10 L120 54 C106 46, 82 46, 62 56 Z" fill="#231c3d" stroke="#f472b6" stroke-width="1.8"/>'
+        '<line x1="18" y1="22" x2="48" y2="25" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" opacity="0.7"/>'
+        '<line x1="18" y1="33" x2="46" y2="36" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" opacity="0.45"/>'
+        '<line x1="76" y1="25" x2="106" y2="22" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" opacity="0.7"/>'
+        '<line x1="78" y1="36" x2="106" y2="33" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" opacity="0.45"/>'
+        '</g>'
+        '<g transform="translate(212 48)">'
+        '<rect x="6" y="4" width="24" height="40" rx="12" fill="url(#waveD)"/>'
+        '<line x1="12" y1="16" x2="24" y2="16" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>'
+        '<line x1="12" y1="24" x2="24" y2="24" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>'
+        '<path d="M1 26 C1 36, 8 44, 18 44 C28 44, 35 36, 35 26" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>'
+        '<line x1="18" y1="44" x2="18" y2="54" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>'
+        '</g>'
+        '<rect x="22" y="20" width="116" height="26" rx="13" fill="#0d0f1f" fill-opacity="0.82" stroke="#3730a3"/>'
+        '<circle cx="36" cy="33" r="4" fill="#22c55e"/>'
+        '<text x="47" y="37" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">ON AIR • 24kHz</text>'
+        '<rect x="336" y="20" width="102" height="26" rx="13" fill="#0d0f1f" fill-opacity="0.82" stroke="#831843"/>'
+        '<text x="351" y="37" fill="#f9a8d4" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">2 AI HOSTS</text>'
+        '</svg>'
+    )
+else:
+    HERO_ART_SVG = (
+        '<svg viewBox="0 0 460 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<defs>'
+        '<linearGradient id="bgL" x1="0" y1="0" x2="460" y2="220" gradientUnits="userSpaceOnUse">'
+        '<stop stop-color="#fff8ee"/><stop offset="0.55" stop-color="#f9efe1"/><stop offset="1" stop-color="#eef7f5"/>'
+        '</linearGradient>'
+        '<linearGradient id="waveL" x1="60" y1="110" x2="400" y2="110" gradientUnits="userSpaceOnUse">'
+        '<stop stop-color="#c2410c"/><stop offset="0.55" stop-color="#d97706"/><stop offset="1" stop-color="#0f766e"/>'
+        '</linearGradient>'
+        '<radialGradient id="orbL1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(105 45) rotate(45) scale(125)">'
+        '<stop stop-color="#fb923c" stop-opacity="0.22"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<radialGradient id="orbL2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(370 170) rotate(45) scale(120)">'
+        '<stop stop-color="#14b8a6" stop-opacity="0.18"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+        '<rect width="460" height="220" rx="16" fill="url(#bgL)"/>'
+        '<rect width="460" height="220" rx="16" fill="url(#orbL1)"/>'
+        '<rect width="460" height="220" rx="16" fill="url(#orbL2)"/>'
+        '<circle cx="230" cy="108" r="78" stroke="#c2410c" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="4 6"/>'
+        '<circle cx="230" cy="108" r="54" stroke="#0f766e" stroke-opacity="0.22" stroke-width="1.2"/>'
+        '<path d="M52 110 C82 110, 92 66, 120 66 C148 66, 154 146, 182 146 C206 146, 214 54, 230 54 C246 54, 254 146, 278 146 C306 146, 312 66, 340 66 C368 66, 378 110, 408 110" stroke="url(#waveL)" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>'
+        '<path d="M72 110 C98 110, 110 86, 134 86 C158 86, 166 130, 192 130 C212 130, 218 82, 230 82 C242 82, 248 130, 268 130 C294 130, 302 86, 326 86 C350 86, 362 110, 388 110" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" opacity="0.38"/>'
+        '<g transform="translate(168 124)">'
+        '<path d="M62 12 C42 2, 18 2, 4 10 L4 54 C18 46, 42 46, 62 56 Z" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>'
+        '<path d="M62 12 C82 2, 106 2, 120 10 L120 54 C106 46, 82 46, 62 56 Z" fill="#fffdf9" stroke="#0f766e" stroke-width="1.8"/>'
+        '<path d="M98 7 L106 7 L106 24 L102 20 L98 24 Z" fill="#c2410c"/>'
+        '<line x1="18" y1="22" x2="48" y2="25" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity="0.55"/>'
+        '<line x1="18" y1="33" x2="46" y2="36" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity="0.32"/>'
+        '<line x1="76" y1="28" x2="104" y2="26" stroke="#0f766e" stroke-width="2" stroke-linecap="round" opacity="0.55"/>'
+        '<line x1="78" y1="38" x2="104" y2="36" stroke="#0f766e" stroke-width="2" stroke-linecap="round" opacity="0.32"/>'
+        '</g>'
+        '<g transform="translate(212 48)">'
+        '<rect x="6" y="4" width="24" height="40" rx="12" fill="url(#waveL)"/>'
+        '<line x1="12" y1="16" x2="24" y2="16" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>'
+        '<line x1="12" y1="24" x2="24" y2="24" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>'
+        '<path d="M1 26 C1 36, 8 44, 18 44 C28 44, 35 36, 35 26" stroke="#443c36" stroke-width="2.2" stroke-linecap="round"/>'
+        '<line x1="18" y1="44" x2="18" y2="54" stroke="#443c36" stroke-width="2.2" stroke-linecap="round"/>'
+        '</g>'
+        '<rect x="22" y="20" width="122" height="26" rx="13" fill="#ffffff" fill-opacity="0.92" stroke="#e4d7c7"/>'
+        '<circle cx="36" cy="33" r="4" fill="#0f766e"/>'
+        '<text x="46" y="37" fill="#1c1613" font-family="Plus Jakarta Sans, sans-serif" font-size="10.2" font-weight="700">BOOK CLUB • 24kHz</text>'
+        '<rect x="336" y="20" width="102" height="26" rx="13" fill="#ffffff" fill-opacity="0.92" stroke="#fed7aa"/>'
+        '<text x="351" y="37" fill="#9a3412" font-family="Plus Jakarta Sans, sans-serif" font-size="10.2" font-weight="700">2 AI HOSTS</text>'
+        '</svg>'
+    )
 
 sidebar_hide_css = (
     """
@@ -338,6 +431,62 @@ li[aria-selected="true"] {{
     color: {T["text"]} !important;
 }}
 
+/* MODERN FLOATING GRADIENT PILL TABS (NO BOXES OR RED UNDERLINE) */
+.stTabs [data-baseweb="tab-list"] {{
+    background-color: {T["surface"]} !important;
+    border: 1px solid {T["border"]} !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    gap: 8px !important;
+    margin-bottom: 18px !important;
+    box-shadow: {T["shadow"]} !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+}}
+.stTabs [data-baseweb="tab"] {{
+    background: transparent !important;
+    border: none !important;
+    border-bottom: none !important;
+    border-radius: 12px !important;
+    padding: 9px 18px !important;
+    margin: 0 !important;
+    height: auto !important;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}}
+.stTabs [data-baseweb="tab"]:hover {{
+    background-color: {T["surface_2"]} !important;
+}}
+.stTabs [data-baseweb="tab"] p {{
+    color: {T["muted"]} !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    transition: color 0.18s ease !important;
+}}
+.stTabs [data-baseweb="tab"]:hover p {{
+    color: {T["text"]} !important;
+}}
+.stTabs [data-baseweb="tab"][aria-selected="true"] {{
+    background: {T["accent_btn"]} !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: {T["tab_shadow"]} !important;
+    transform: translateY(-0.5px);
+}}
+.stTabs [data-baseweb="tab"][aria-selected="true"] p,
+.stTabs [data-baseweb="tab"][aria-selected="true"] span {{
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}}
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] {{
+    display: none !important;
+    height: 0 !important;
+    background: transparent !important;
+}}
+
 /* REAL WORKING FLOATING PODBOT BUTTON & CHAT POPOVER */
 div[data-testid="stPopover"] {{
     position: fixed !important;
@@ -465,39 +614,6 @@ div.stDownloadButton > button:hover {{
     border-color: {T["accent"]} !important;
 }}
 
-/* ROUNDED PILL TABS */
-.stTabs [data-baseweb="tab-list"] {{
-    background-color: {T["surface_2"]} !important;
-    border: 1px solid {T["border"]} !important;
-    border-radius: 14px !important;
-    padding: 5px !important;
-    gap: 6px !important;
-    margin-bottom: 14px !important;
-}}
-.stTabs [data-baseweb="tab"] {{
-    background-color: transparent !important;
-    border-radius: 10px !important;
-    padding: 8px 16px !important;
-    border: none !important;
-}}
-.stTabs [data-baseweb="tab"] p {{
-    color: {T["muted"]} !important;
-    font-weight: 600 !important;
-    font-size: 0.87rem !important;
-}}
-.stTabs [aria-selected="true"] {{
-    background-color: {T["surface"]} !important;
-    border: 1px solid {T["border"]} !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07) !important;
-}}
-.stTabs [aria-selected="true"] p {{
-    color: {T["text"]} !important;
-}}
-.stTabs [data-baseweb="tab-highlight"],
-.stTabs [data-baseweb="tab-border"] {{
-    display: none !important;
-}}
-
 /* EXPANDERS & METRICS */
 [data-testid="stExpander"] {{
     background-color: {T["surface"]} !important;
@@ -565,7 +681,7 @@ hr {{ border-color: {T["border"]} !important; }}
 }}
 .landing-h1 {{
     font-family: {T["font_display"]};
-    font-size: 3.25rem;
+    font-size: 3.2rem;
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.03em;
@@ -578,46 +694,73 @@ hr {{ border-color: {T["border"]} !important; }}
     -webkit-text-fill-color: transparent;
 }}
 .landing-sub {{
-    font-size: 1.04rem;
+    font-size: 1.03rem;
     line-height: 1.62;
     color: {T["muted"]};
     margin-bottom: 24px;
-    max-width: 540px;
+    max-width: 530px;
 }}
 
-/* HERO PREVIEW SHELL */
-.preview-shell {{
-    position: relative;
+/* NEW VISUAL HERO CARD (CLEAN ARTWORK + AUDIO DOCK) */
+.hero-visual-card {{
     background: {T["surface"]};
     border: 1px solid {T["border"]};
     border-radius: {T["card_radius"]};
-    padding: 22px 24px;
+    padding: 16px;
     box-shadow: {T["shadow"]};
+}}
+.hero-art-frame {{
+    border-radius: 15px;
     overflow: hidden;
+    border: 1px solid {T["border"]};
+    line-height: 0;
 }}
-.preview-ribbon {{
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: {T["highlight_grad"]};
+.player-dock {{
+    background: {T["surface_2"]};
+    border: 1px solid {T["border"]};
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-top: 12px;
 }}
-.preview-top {{
+.player-top {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 13px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid {T["border"]};
-    font-size: 0.75rem;
+    gap: 12px;
+}}
+.player-left {{
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}}
+.play-circle {{
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: {T["accent_btn"]};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: {T["tab_shadow"]};
+}}
+.ep-title {{
+    font-family: {T["font_display"]};
+    font-size: 0.94rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    color: {T["text"]};
+    line-height: 1.2;
+}}
+.ep-meta {{
+    font-size: 0.74rem;
     color: {T["muted"]};
+    margin-top: 2px;
 }}
 .eq-mini {{
     display: inline-flex;
     align-items: flex-end;
     gap: 3px;
-    height: 16px;
+    height: 18px;
 }}
 .eq-mini span {{
     width: 3px;
@@ -626,12 +769,54 @@ hr {{ border-color: {T["border"]} !important; }}
     animation: eqb 1.1s ease-in-out infinite;
 }}
 .eq-mini span:nth-child(1) {{ height: 7px; animation-delay: 0s; }}
-.eq-mini span:nth-child(2) {{ height: 15px; animation-delay: 0.15s; }}
-.eq-mini span:nth-child(3) {{ height: 10px; animation-delay: 0.3s; }}
-.eq-mini span:nth-child(4) {{ height: 16px; animation-delay: 0.45s; }}
+.eq-mini span:nth-child(2) {{ height: 16px; animation-delay: 0.14s; }}
+.eq-mini span:nth-child(3) {{ height: 11px; animation-delay: 0.28s; }}
+.eq-mini span:nth-child(4) {{ height: 18px; animation-delay: 0.42s; }}
+.eq-mini span:nth-child(5) {{ height: 9px; animation-delay: 0.56s; }}
 @keyframes eqb {{
     0%, 100% {{ transform: scaleY(0.45); }}
     50% {{ transform: scaleY(1); }}
+}}
+.scrub-wrap {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 11px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: {T["muted"]};
+}}
+.scrub-track {{
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: {T["border"]};
+    overflow: hidden;
+}}
+.scrub-fill {{
+    width: 58%;
+    height: 100%;
+    border-radius: 999px;
+    background: {T["highlight_grad"]};
+}}
+.mini-chips {{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 11px;
+}}
+.mini-chip {{
+    flex: 1;
+    min-width: 110px;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: {T["text_body"]};
+    background: {T["surface_2"]};
+    border: 1px solid {T["border"]};
+    border-radius: 10px;
+    padding: 6px 8px;
 }}
 
 /* LANGUAGE STRIP */
@@ -1017,7 +1202,6 @@ def record_single_turn(client, voice, text_line, lang_code, pace_val):
     return bytes(buf), round(time.time() - t0, 2)
 
 def render_floating_podbot(active_api_key, voice_speaker="shubh_enhi_companion", lang_code="en-IN"):
-    """Real interactive floating PodBot pinned to bottom-right via CSS."""
     container = st.popover("🤖 PodBot", use_container_width=False) if hasattr(st, "popover") else st.expander("🤖 PodBot")
     with container:
         st.markdown("**🤖 PodBot Study Companion**")
@@ -1074,7 +1258,7 @@ if IS_LANDING:
     st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
 
     # Hero Split Layout
-    hero_l, hero_r = st.columns([1.15, 1], gap="large", vertical_alignment="center")
+    hero_l, hero_r = st.columns([1.1, 1.05], gap="large", vertical_alignment="center")
     with hero_l:
         kicker_txt = (
             "NotebookLM for India • 8 Sarvam AI Products"
@@ -1087,7 +1271,7 @@ if IS_LANDING:
             f'<div class="landing-sub">Turn dense book chapters, scanned PDFs, and spoken notes into expressive 2-host podcasts, Prism mastery checks, and 1-click revision cards across English and 10 Indian languages.</div>',
             unsafe_allow_html=True,
         )
-        cta1, cta2, _ = st.columns([1.15, 1.25, 0.9])
+        cta1, cta2, _ = st.columns([1.15, 1.25, 0.8])
         if cta1.button("🚀 Launch Studio →", key="hero_launch", type="primary", use_container_width=True):
             st.session_state["view"] = "studio"
             st.rerun()
@@ -1097,15 +1281,26 @@ if IS_LANDING:
             st.rerun()
 
     with hero_r:
+        play_svg = '<svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 1.8L11.5 7L2 12.2V1.8Z" fill="#FFFFFF"/></svg>'
         st.markdown(
-            f'<div class="preview-shell">'
-            f'<div class="preview-ribbon"></div>'
-            f'<div class="preview-top"><span>🎧 {T["preview_label"]}</span><span class="eq-mini"><span></span><span></span><span></span><span></span></span></div>'
-            f'<div class="bubble-1"><div class="host-tag">Shubh • Host 1</div>Wait... you\'re telling me just a one percent improvement every day makes you thirty-seven times better in a year?!</div>'
-            f'<div class="bubble-2"><div class="host-tag">Ishita • Host 2</div>Exactly! अरे वाह, James Clear calls it the compound effect—focus on tiny systems, not overnight motivation.</div>'
-            f'<div class="bubble-1"><div class="host-tag">Sarvam Prism • Mastery Signal</div>Concept Complexity: <b>2/5 Foundational</b> • Recommended Vibe: <b>Chill Friends</b> (94% confidence)</div>'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid {T["border"]}; font-size:0.78rem; color:{T["muted"]};">'
-            f'<span>24kHz Studio MP3 • AI-Generated Voice</span><span>Per-line Retake ✓</span></div></div>',
+            f'<div class="hero-visual-card">'
+            f'<div class="hero-art-frame">{HERO_ART_SVG}</div>'
+            f'<div class="player-dock">'
+            f'<div class="player-top">'
+            f'<div class="player-left">'
+            f'<div class="play-circle">{play_svg}</div>'
+            f'<div><div class="ep-title">Atomic Habits — Ch. 1</div><div class="ep-meta">Shubh &amp; Ishita • Hinglish • 24kHz Bulbul</div></div>'
+            f'</div>'
+            f'<span class="eq-mini"><span></span><span></span><span></span><span></span><span></span></span>'
+            f'</div>'
+            f'<div class="scrub-wrap"><span>01:14</span><div class="scrub-track"><div class="scrub-fill"></div></div><span>02:30</span></div>'
+            f'</div>'
+            f'<div class="mini-chips">'
+            f'<div class="mini-chip">🎯 Prism Mastery</div>'
+            f'<div class="mini-chip">🔄 Per-Line Retake</div>'
+            f'<div class="mini-chip">🌐 10 Languages</div>'
+            f'</div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
@@ -1126,9 +1321,9 @@ if IS_LANDING:
         '<div class="sec-kicker">Workflow</div>'
         '<div class="sec-title">One calm studio for reading, listening, and retention</div>'
         '<div class="card-grid-3">'
-        '<div class="clean-card"><div class="card-icon">📄</div><div class="card-title">1. Import books, PDFs & clean voice</div><div class="card-desc">Paste chapters, parse scanned PDFs with Document AI, or dictate filler-free voice notes via Sarvam Dictate & Saaras v4.</div></div>'
+        '<div class="clean-card"><div class="card-icon">📄</div><div class="card-title">1. Import books, PDFs &amp; clean voice</div><div class="card-desc">Paste chapters, parse scanned PDFs with Document AI, or dictate filler-free voice notes via Sarvam Dictate &amp; Saaras v4.</div></div>'
         '<div class="clean-card"><div class="card-icon">🎧</div><div class="card-title">2. Record expressive 2-host banter</div><div class="card-desc">Switch between Sarvam 105B and Token Factory open-weight engines, then stream 24kHz Bulbul voices with per-line retakes.</div></div>'
-        '<div class="clean-card"><div class="card-icon">🎯</div><div class="card-title">3. Test mastery & revise in 10 languages</div><div class="card-desc">Grade your understanding with Sarvam Prism, interrupt hosts with voice Q&A, and translate cards with Mayura & Sarvam Translate.</div></div>'
+        '<div class="clean-card"><div class="card-icon">🎯</div><div class="card-title">3. Test mastery &amp; revise in 10 languages</div><div class="card-desc">Grade your understanding with Sarvam Prism, interrupt hosts with voice Q&amp;A, and translate cards with Mayura &amp; Sarvam Translate.</div></div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -1138,14 +1333,14 @@ if IS_LANDING:
         '<div class="sec-kicker">Under the hood</div>'
         '<div class="sec-title">Eight Sarvam AI products powering PodNote Studio</div>'
         '<div class="card-grid-4">'
-        '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Writes expressive 2-host banter scripts, Quick Revision Cards, Ask-the-Hosts Q&A, and PodBot coaching.</div></div>'
+        '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Writes expressive 2-host banter scripts, Quick Revision Cards, Ask-the-Hosts Q&amp;A, and PodBot coaching.</div></div>'
         '<div class="clean-card"><div class="card-title">🎧 Bulbul v4 Pro</div><div class="card-desc">Streams 24kHz multi-speaker Indian audio with emotion tags, sound reactions, and single-line retakes.</div></div>'
         '<div class="clean-card"><div class="card-title">🎯 Sarvam Prism</div><div class="card-desc">System-1 decision model scoring chapter complexity, optimal vibe, and calibrated Feynman Mastery checks.</div></div>'
         '<div class="clean-card"><div class="card-title">⚡ Token Factory</div><div class="card-desc">Lets you switch script engines across DeepSeek V4.1 Flash, GLM-5.3 Flash, and Gemma 4 on Sarvam GPUs.</div></div>'
         '<div class="clean-card"><div class="card-title">🎙️ Saaras v4</div><div class="card-desc">Transcribes uploaded lecture clips and raw multilingual voice memos directly into study notes.</div></div>'
         '<div class="clean-card"><div class="card-title">✍️ Sarvam Dictate</div><div class="card-desc">Clean live dictation mode that strips filler words ("um"), stutters, and false starts automatically.</div></div>'
         '<div class="clean-card"><div class="card-title">📑 Document AI</div><div class="card-desc">Vision-powered PDF parser extracting clean Markdown from scanned textbook pages and handouts.</div></div>'
-        '<div class="clean-card"><div class="card-title">🌐 Mayura & Translate</div><div class="card-desc">Translates Quick Revision Cards into 10 Indian languages in both colloquial and formal academic modes.</div></div>'
+        '<div class="clean-card"><div class="card-title">🌐 Mayura &amp; Translate</div><div class="card-desc">Translates Quick Revision Cards into 10 Indian languages in both colloquial and formal academic modes.</div></div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -1181,7 +1376,7 @@ with st.sidebar:
 
 H1_VOICE, H2_VOICE, LANG_CODE, H1_NAME, H2_NAME, LANG_DESC = LANG_PRESETS[lang_choice]
 
-# Clean Workspace Top Bar (Home + Brand + Corner Theme Toggle)
+# Clean Workspace Top Bar
 ws_back, ws_title, ws_sp, ws_theme = st.columns([1.2, 4.8, 3.2, 1.8], vertical_alignment="center")
 with ws_back:
     if st.button("← Home", key="back_home", use_container_width=True):
@@ -1196,14 +1391,14 @@ with ws_theme:
     mode_lbl = "☀️ Paper Light" if IS_DARK else "🌙 Studio Dark"
     st.button(mode_lbl, key="nav_theme_studio", on_click=toggle_theme, use_container_width=True)
 
-st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
-# 4 Clean Workspace Tabs
+# 4 Modern Gradient Pill Workspace Tabs
 ws_tab1, ws_tab2, ws_tab3, ws_tab4 = st.tabs([
     "🎙️ Podcast Studio",
     "💬 Ask the Hosts",
-    "🧠 Revision, Prism & Translate",
-    "📊 Beta Diagnostics",
+    "🧠 Revision & Prism",
+    "📊 Diagnostics",
 ])
 
 # ------------------------------------------------------------------------------
@@ -1690,14 +1885,14 @@ with ws_tab4:
         st.divider()
         st.markdown(
             '<div class="card-grid-4">'
-            '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Podcast scripts, revision quiz, live Q&A, and PodBot study companion.</div></div>'
+            '<div class="clean-card"><div class="card-title">🧠 Sarvam 105B</div><div class="card-desc">Podcast scripts, revision quiz, live Q&amp;A, and PodBot study companion.</div></div>'
             '<div class="clean-card"><div class="card-title">🎧 Bulbul v4 Pro</div><div class="card-desc">24kHz multi-speaker audio, emotion cues, retakes, and spoken PodBot replies.</div></div>'
             '<div class="clean-card"><div class="card-title">🎯 Sarvam Prism</div><div class="card-desc">Calibrated study difficulty analyzer and Feynman mastery grader.</div></div>'
             '<div class="clean-card"><div class="card-title">⚡ Token Factory</div><div class="card-desc">Multi-model switcher (DeepSeek V4.1 Flash, GLM-5.3 Flash, Gemma 4).</div></div>'
-            '<div class="clean-card"><div class="card-title">🎙️ Saaras v4</div><div class="card-desc">Raw multilingual voice note & lecture clip transcription.</div></div>'
+            '<div class="clean-card"><div class="card-title">🎙️ Saaras v4</div><div class="card-desc">Raw multilingual voice note &amp; lecture clip transcription.</div></div>'
             '<div class="clean-card"><div class="card-title">✍️ Sarvam Dictate</div><div class="card-desc">Clean dictation stripping filler words and false starts.</div></div>'
             '<div class="clean-card"><div class="card-title">📑 Document AI</div><div class="card-desc">Async Vision OCR PDF parser extracting clean Markdown.</div></div>'
-            '<div class="clean-card"><div class="card-title">🌐 Mayura & Translate</div><div class="card-desc">Colloquial and academic translation across 10 Indian languages.</div></div>'
+            '<div class="clean-card"><div class="card-title">🌐 Mayura &amp; Translate</div><div class="card-desc">Colloquial and academic translation across 10 Indian languages.</div></div>'
             '</div>',
             unsafe_allow_html=True,
         )
