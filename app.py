@@ -248,7 +248,7 @@ sidebar_hide_css = (
     """
 section[data-testid="stSidebar"],
 [data-testid="collapsedControl"],
-[data-testid="stSidebarCollapsedControl"] {
+[data-testid="stSidebarCollapsedControl"] {                                                                            
     display: none !important;
 }
 """
